@@ -5,10 +5,10 @@ Noise Ceilings, Time Dependence and Adaptive Replicate Allocation"* (F. Hernando
 D. García-Santos, A. Campo-Camacho, A. Gómez-Gómez). Preprint: ChemRxiv,
 https://doi.org/10.26434/chemrxiv.15010895/v1.
 
-The JCS submission snapshot is [version 1.0.12](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.12)
-(24 November 2026). It includes the full conductivity analysis, the reproducible 50-run SCAYLE
+The submission snapshot is [version 1.0.13](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.13)
+(29 November 2026). It includes the full conductivity analysis, the reproducible 50-run SCAYLE
 pilot and the allocation analysis with the long run as target. All versions are archived on Zenodo
-under [10.5281/zenodo.23483460](https://doi.org/10.5281/zenodo.23483460); use version 1.0.12 for
+under [10.5281/zenodo.23483460](https://doi.org/10.5281/zenodo.23483460); use version 1.0.13 for
 the present manuscript.
 
 The analysis uses the public HTP-MD collection of polymer electrolyte simulations (Xie et al., *Nat. Commun.*
@@ -21,7 +21,7 @@ download what they need from the HTP-MD platform.
 |---|---|
 | `*.py`, `actualizar.sh` | Analysis pipeline. `actualizar.sh` runs every step and regenerates all numbers, tables and figures |
 | `resultados/` | Derived results: per-trajectory table, structures (SMILES), per-trajectory caches of the prefix and segment analyses, and one JSON file per analysis |
-| `paper/` | LaTeX sources of the manuscript (`jcs.tex`) and Supplementary Material (`si.tex`). Every number in the text is a macro written by the scripts (`numeros*.tex`, `tabla_*.tex`) |
+| `paper/` | LaTeX sources of the manuscript (`manuscript.tex`) and Supplementary Material (`si.tex`). Every number in the text is a macro written by the scripts (`numeros*.tex`, `tabla_*.tex`) |
 
 Main scripts: `analizar_curvas.py` (regime and lag dependence), `incertidumbre.py` and `techo.py` (reliability,
 noise ceiling, noise sources), `analizar_prefijos.py`, `referencias.py` and `frontera.py` (truncated
@@ -43,7 +43,7 @@ under the specified Gaussian model. The detectability calculation is a descripti
 approximation, not calibrated power of the actual bootstrap test. Four larger-box systems do not
 establish size equivalence or a general preference for replication over increasing box size.
 
-The public repository is the reproducibility companion for the JCS manuscript. Development
+The public repository is the reproducibility companion for the manuscript. Development
 notes, original acquisition exports and HPC working directories are maintained separately.
 Only reviewed publication inputs, analysis code and manuscript artifacts belong here; this
 working tree must not be overwritten by a bulk export from the internal repository.
@@ -73,7 +73,7 @@ This reads `resultados/tabla_por_trayectoria.csv`, `estructuras.csv`, `conductiv
 `etiquetas_piloto.csv`,
 and the published per-trajectory caches. It recomputes reliability, models, calibrated campaigns,
 tables, macros and figures, including the pilot bootstrap intervals, and compiles `paper/si.pdf`
-and `paper/jcs.pdf` if TeX is installed.
+and `paper/manuscript.pdf` if TeX is installed.
 Run logs are saved outside the repository in a temporary directory; errors stop the pipeline and
 print their log. `HTPMD_PYTHON` can select an existing Python interpreter.
 
@@ -118,10 +118,10 @@ To compile the documents alone:
 cd paper
 pdflatex -halt-on-error si
 pdflatex -halt-on-error si
-pdflatex -halt-on-error jcs
-bibtex jcs
-pdflatex -halt-on-error jcs
-pdflatex -halt-on-error jcs
+pdflatex -halt-on-error manuscript
+bibtex manuscript
+pdflatex -halt-on-error manuscript
+pdflatex -halt-on-error manuscript
 ```
 
 ## License

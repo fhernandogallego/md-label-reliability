@@ -72,10 +72,10 @@ print('Piloto: 50 corridas, 20 controles, selección aleatoria, bootstrap y macr
 import re
 sin_valor={m for f in Path('paper').glob('numeros*.tex')
            for m in re.findall(r'\\newcommand\{\\(\w+)\}\{n/a\}',f.read_text())}
-for doc in ['paper/jcs.tex','paper/si.tex']:
+for doc in ['paper/manuscript.tex','paper/si.tex']:
     usadas=sin_valor & set(re.findall(r'\\(\w+)',Path(doc).read_text()))
     assert not usadas,f'{doc} usa macros sin valor: {sorted(usadas)}'
-print('Texto: ninguna macro sin valor (n/a) en jcs.tex ni si.tex.')
+print('Texto: ninguna macro sin valor (n/a) en manuscript.tex ni si.tex.')
 
 # R1/R2: con ρ = 1 el objetivo largo reproduce la simulación principal (dentro del error Monte Carlo)
 OL=read('objetivo_largo'); C0=read('asignacion')

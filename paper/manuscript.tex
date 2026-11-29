@@ -1,7 +1,7 @@
 % =============================================================================
-%  Manuscript for the Journal of Computational Science (Elsevier, elsarticle).
+%  Manuscript (Elsevier, elsarticle).
 %  Supplementary Material in si.tex. Build:
-%    pdflatex si && pdflatex jcs && bibtex jcs && pdflatex jcs && pdflatex jcs
+%    pdflatex si && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 %  (si first: S-numbered references are imported through xr). Every number comes from the
 %  numeros*.tex files written by the analysis scripts (see ../actualizar.sh).
 % =============================================================================
@@ -24,7 +24,7 @@
 \biboptions{sort&compress}
 \input{preambulo_comun}
 
-\journal{Journal of Computational Science}
+\journal{Chemometrics and Intelligent Laboratory Systems}
 
 \begin{document}
 \begin{frontmatter}
@@ -49,20 +49,22 @@ Dependence and Adaptive Replicate Allocation}
 \ifconductivityready\else
 \textbf{Working revision: per-trajectory conductivity input pending; conductivity results are excluded.}\par
 \fi
-Labels from short molecular-dynamics (MD) runs affect materials screening, predictive evaluation
-and simulation-budget decisions. We audit HTP-MD (\nShort{} runs of \SI{5}{\nano\second} and
-\nLong{} of \SI{50}{\nano\second}) through a reproducible output-analysis workflow. Equal-duration
-segments distinguish trajectory ageing from observation-lag dependence: the first segment is
-a median \segEndFirst{} times faster than segments at 25--\SI{50}{\nano\second}, consistent
-with slow relaxation. From \nRep{} replicated screening systems, end-point-label reliability
-is \RepEndIcc{} (95\% CI \RepEndIccLo{} to \RepEndIccHi), implying an additive-model
-population correlation ceiling of \techoEndCorr{}. A fingerprint random forest already reaches
-\mlCorr{}, at the level of this ceiling, so single-run labels strongly limit model evaluation. Comparisons of dynamical realizations
-conditionally attribute about half of the run-to-run variance to initial structure. A new
-\pilRuns{}-run pilot in \pilN{} systems supports the protocol and dynamical-noise scale.
-In calibrated campaign simulations, adaptive replication matches four uniform replicates using
-\alEqTopTenUnifFour{} runs per candidate for the top 10\% and \alEqTopOneUnifFour{} for the top
-1\% by expected short-run label. The savings persist with the long-run
+Short molecular-dynamics (MD) runs are increasingly used as measurements: each candidate
+material receives a simulated label that is then used to rank candidates or to train and validate
+machine-learning models. As for any measurement, the value of these labels depends on their
+reliability. We audit it in HTP-MD (\nShort{} runs of \SI{5}{\nano\second} and \nLong{} of
+\SI{50}{\nano\second}) with a reproducible workflow. From \nRep{} replicated screening systems, one
+end-point label has reliability \RepEndIcc{} (95\% CI \RepEndIccLo{} to \RepEndIccHi), implying an
+additive-model population correlation ceiling of \techoEndCorr{}; a fingerprint random forest
+already reaches \mlCorr{}, so single-run labels strongly limit model evaluation. Comparisons of
+dynamical realizations conditionally attribute about half of the run-to-run variance to initial
+structure, and a new \pilRuns{}-run pilot in \pilN{} systems supports the protocol and
+dynamical-noise scale. The labels also drift with simulated time: the first
+\SI{5}{\nano\second} segment is a median \segEndFirst{} times faster than segments at
+25--\SI{50}{\nano\second}, consistent with slow relaxation. Treating replication as a sequential
+design problem, calibrated campaign simulations show that replicating only candidates near the
+selection cut-off matches four uniform replicates with \alEqTopTenUnifFour{} runs per candidate
+for the top 10\% and \alEqTopOneUnifFour{} for the top 1\%; the savings persist with the long-run
 reference as target ($\times$\olEstTopTenSaving{} and $\times$\olEstTopOneSaving{} in a calibrated
 Gaussian sensitivity model). A \valAlNCamp{}-system real-run comparison is too small to resolve
 the predicted advantage.
@@ -71,16 +73,16 @@ the predicted advantage.
 \end{abstract}
 
 \begin{highlights}
+\item One 5 ns MD label has reliability 0.44 in a screening population
+\item A fingerprint model reaches the noise ceiling implied by replicate labels
 \item Early 5 ns segments are a median 1.6 times faster than late segments
-\item One 5 ns label has reliability 0.44 in the studied screening population
-\item Lithium-diffusivity and conductivity top deciles overlap by only 47\%
 \item Selective replication halves cost in calibrated screening simulations
-\item A fixed-shortlist re-screening round retains much of the simulated saving
+\item Lithium-diffusivity and conductivity top deciles overlap by only 47\%
 \end{highlights}
 
 \begin{keyword}
-molecular dynamics \sep simulation output analysis \sep uncertainty quantification \sep label
-noise \sep simulation budget allocation \sep high-throughput screening \sep polymer electrolytes
+measurement reliability \sep noise ceiling \sep label noise \sep replicate allocation \sep
+molecular dynamics
 \end{keyword}
 
 \end{frontmatter}
@@ -116,6 +118,15 @@ In stochastic simulation, incomplete warm-up, independent replications and selec
 budget are classical output-analysis problems~\cite{White1997MSER,Hoad2010WarmUp,Alexopoulos1998Output,Kim2006SelectingBest,Chen2000OCBA},
 and the choice between replicating evaluated designs and exploring new ones has been studied for
 stochastic simulation metamodels~\cite{Ankenman2010StochasticKriging,Binois2019Replication}.
+
+The same problem is familiar in chemometrics. In multivariate calibration, error in the reference
+values inflates the apparent prediction error, so a model cannot be judged without accounting
+for the noise of the reference method~\cite{FaberKowalski1997ReferenceError,DiFoggio2000Guidelines},
+and an estimated prediction error is itself uncertain when the test set is
+small~\cite{Faber1999RMSEP}. A short MD run plays the role of a noisy reference method for a
+screening campaign: replicate runs measure its repeatability, the spread of the candidates sets
+how much that noise matters, and the allocation of replicates becomes a sequential design
+question.
 
 Building on the HTP-MD variability and denoising study, we ask which decisions are justified by
 a short-run label. The contribution is an empirically calibrated workflow connecting three
@@ -745,8 +756,8 @@ campaign-specific noise audit and an explicit physical target.
 \section*{Data and code availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.12 (24 November 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.12}.
+version 1.0.13 (29 November 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.13}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,

@@ -66,12 +66,12 @@ if command -v pdflatex >/dev/null; then
     cd paper
     pdflatex -halt-on-error -interaction=batchmode si
     pdflatex -halt-on-error -interaction=batchmode si
-    pdflatex -halt-on-error -interaction=batchmode jcs
-    bibtex jcs
-    pdflatex -halt-on-error -interaction=batchmode jcs
-    pdflatex -halt-on-error -interaction=batchmode jcs
+    pdflatex -halt-on-error -interaction=batchmode manuscript
+    bibtex manuscript
+    pdflatex -halt-on-error -interaction=batchmode manuscript
+    pdflatex -halt-on-error -interaction=batchmode manuscript
   ) > "$LOG_DIR/latex.log" 2>&1 || { cat "$LOG_DIR/latex.log" >&2; exit 1; }
-  echo "PDF regenerados: paper/jcs.pdf y paper/si.pdf"
+  echo "PDF regenerados: paper/manuscript.pdf y paper/si.pdf"
 else
   echo "Análisis completo. Falta pdflatex para compilar los PDF." >&2
 fi
