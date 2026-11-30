@@ -55,8 +55,9 @@ machine-learning models. As for any measurement, the value of these labels depen
 reliability. We audit it in HTP-MD (\nShort{} runs of \SI{5}{\nano\second} and \nLong{} of
 \SI{50}{\nano\second}) with a reproducible workflow. From \nRep{} replicated screening systems, one
 end-point label has reliability \RepEndIcc{} (95\% CI \RepEndIccLo{} to \RepEndIccHi), implying an
-additive-model population correlation ceiling of \techoEndCorr{}; a fingerprint random forest
-already reaches \mlCorr{}, so single-run labels strongly limit model evaluation. Comparisons of
+additive-model population correlation ceiling of \techoEndCorr{}. A fingerprint random forest
+gives a correlation of \mlCorr{}, within the uncertainty interval of the estimated ceiling.
+Single-run labels therefore strongly limit model evaluation. Comparisons of
 dynamical realizations conditionally attribute about half of the run-to-run variance to initial
 structure, and a new \pilRuns{}-run pilot in \pilN{} systems supports the protocol and
 dynamical-noise scale. The labels also drift with simulated time: the first
@@ -66,7 +67,7 @@ design problem, calibrated campaign simulations show that replicating only candi
 selection cut-off matches four uniform replicates with \alEqTopTenUnifFour{} runs per candidate
 for the top 10\% and \alEqTopOneUnifFour{} for the top 1\%; the savings persist with the long-run
 reference as target ($\times$\olEstTopTenSaving{} and $\times$\olEstTopOneSaving{} in a calibrated
-Gaussian sensitivity model). A \valAlNCamp{}-system real-run comparison is too small to resolve
+Gaussian sensitivity model). The \valAlNCamp{}-system real-run comparison does not resolve
 the predicted advantage.
 \ifconductivityready Anion diffusivity and cluster conductivity extend the audit within the same dataset.
 \else Anion diffusivity extends the audit within the same dataset.\fi
@@ -74,10 +75,10 @@ the predicted advantage.
 
 \begin{highlights}
 \item One 5 ns MD label has reliability 0.44 in a screening population
-\item A fingerprint model reaches the noise ceiling implied by replicate labels
+\item A fingerprint model performs near the replicate-based correlation ceiling
 \item Early 5 ns segments are a median 1.6 times faster than late segments
 \item Selective replication halves cost in calibrated screening simulations
-\item Lithium-diffusivity and conductivity top deciles overlap by only 47\%
+\item Lithium diffusivity and cluster conductivity share 47\% of top-decile systems
 \end{highlights}
 
 \begin{keyword}
@@ -119,14 +120,15 @@ budget are classical output-analysis problems~\cite{White1997MSER,Hoad2010WarmUp
 and the choice between replicating evaluated designs and exploring new ones has been studied for
 stochastic simulation metamodels~\cite{Ankenman2010StochasticKriging,Binois2019Replication}.
 
-The same problem is familiar in chemometrics. In multivariate calibration, error in the reference
-values inflates the apparent prediction error, so a model cannot be judged without accounting
-for the noise of the reference method~\cite{FaberKowalski1997ReferenceError,DiFoggio2000Guidelines},
+The same problem is familiar in chemometrics. In multivariate calibration, random error in the
+reference values can inflate the apparent prediction error, so model evaluation should account
+for the noise of the reference method~\cite{FaberKowalski1997ReferenceError},
 and an estimated prediction error is itself uncertain when the test set is
 small~\cite{Faber1999RMSEP}. A short MD run plays the role of a noisy reference method for a
 screening campaign: replicate runs measure its repeatability, the spread of the candidates sets
 how much that noise matters, and the allocation of replicates becomes a sequential design
-question.
+question. Here, repeatability refers to the expected label of the prescribed short-run protocol,
+rather than accuracy against experimental or equilibrium transport properties.
 
 Building on the HTP-MD variability and denoising study, we ask which decisions are justified by
 a short-run label. The contribution is an empirically calibrated workflow connecting three
@@ -756,8 +758,8 @@ campaign-specific noise audit and an explicit physical target.
 \section*{Data and code availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.13 (29 November 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.13}.
+version 1.0.14 (30 November 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.14}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,
