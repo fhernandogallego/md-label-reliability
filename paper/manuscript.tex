@@ -1,13 +1,11 @@
 % =============================================================================
-%  Manuscript (Elsevier, elsarticle).
-%  Supplementary Material in si.tex. Build:
+%  Manuscript (ACS, achemso: J. Chem. Theory Comput.). Supporting Information in si.tex. Build:
 %    pdflatex si && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 %  (si first: S-numbered references are imported through xr). Every number comes from the
 %  numeros*.tex files written by the analysis scripts (see ../actualizar.sh).
 % =============================================================================
-\documentclass[preprint,12pt]{elsarticle}
+\documentclass[journal=jctcce,manuscript=article,email=true]{achemso}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -21,29 +19,23 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[capitalise]{cleveref}
 \externaldocument{si}
-\biboptions{sort&compress}
 \input{preambulo_comun}
 
-\journal{Chemometrics and Intelligent Laboratory Systems}
-
-\begin{document}
-\begin{frontmatter}
+\input{autores}
 
 \title{Reliability of Short Molecular Dynamics Runs as Screening Labels: Noise Ceilings, Time
 Dependence and Adaptive Replicate Allocation}
 
-\author[am]{Francisco Hernando-Gallego\corref{cor}}
-\ead{fhernando@uva.es}
-\author[cs]{Dimitar Vasilev-Vasilev}
-\author[cs]{Diego Garc\'ia-Santos}
-\author[ind]{Alfonso Campo-Camacho}
-\author[ind]{Alberto G\'omez-G\'omez}
-\cortext[cor]{Corresponding author.}
-\affiliation[am]{organization={Department of Applied Mathematics, Escuela de Ingenier\'ia Inform\'atica de Segovia, Universidad de Valladolid},
-                 city={Segovia}, postcode={40005}, country={Spain}}
-\affiliation[cs]{organization={Department of Computer Science, Escuela de Ingenier\'ia Inform\'atica de Segovia, Universidad de Valladolid},
-                 city={Segovia}, postcode={40005}, country={Spain}}
-\affiliation[ind]{organization={Independent Researcher}, country={Spain}}
+\abbreviations{MD, MSD, HTP-MD}
+\keywords{molecular dynamics, polymer electrolytes, measurement reliability, noise ceiling, label
+noise, replicate allocation, high-throughput screening}
+
+\begin{document}
+
+\begin{tocentry}
+\centering
+\includegraphics[width=8.25cm]{figures/toc.pdf}
+\end{tocentry}
 
 \begin{abstract}
 \ifconductivityready\else
@@ -73,20 +65,6 @@ the predicted advantage.
 \else Anion diffusivity extends the audit within the same dataset.\fi
 \end{abstract}
 
-\begin{highlights}
-\item One 5 ns MD label has reliability 0.44 in a screening population
-\item A fingerprint model performs near the replicate-based correlation ceiling
-\item Early 5 ns segments are a median 1.6 times faster than late segments
-\item Selective replication halves cost in calibrated screening simulations
-\item Lithium diffusivity and cluster conductivity share 47\% of top-decile systems
-\end{highlights}
-
-\begin{keyword}
-measurement reliability \sep noise ceiling \sep label noise \sep replicate allocation \sep
-molecular dynamics
-\end{keyword}
-
-\end{frontmatter}
 
 % =============================================================================
 \section{Introduction}\label{sec:intro}
@@ -167,7 +145,7 @@ replicated systems and of the systems with a long run are distributed as those o
 screening set (Kolmogorov-Smirnov $p=\techoEndReprKsRep$ and $\techoEndReprKsLong$; Levene
 $p=\techoEndReprLevRep$ and $\techoEndReprLevLong$), supporting their use to estimate population-average noise under the documented sampling design.
 A nonsignificant distribution test does not establish representativeness of noise across chemical
-families; the selection and availability audit is reported in the Supplementary Material. Only the \nLongLit{} literature polymers were chosen deliberately, and
+families; the selection and availability audit is reported in the Supporting Information. Only the \nLongLit{} literature polymers were chosen deliberately, and
 they are analysed separately. Every system contains \tamNIons{} LiTFSI ion pairs at a nominal molality of
 \SI{1.5}{\mole\per\kilo\gram}, equilibrated for \SI{5}{\nano\second} before
 production~\cite{Xie2022Accelerating}; from the starting structures, the systems have
@@ -195,7 +173,7 @@ and compute, from the data of each segment alone, the end-point and origin-avera
 the effective exponent; each segment is compared with the geometric mean of the segments between
 25 and \SI{50}{\nano\second}. In the same segments we follow the mobility of the anion and of
 polymer atoms, the potential energy and pressure (production is at constant volume), and the
-lithium-anion clusters computed during the simulations (Supplementary Material).
+lithium-anion clusters computed during the simulations (Supporting Information).
 
 \subsection{Noise model, reliability and noise ceiling}\label{sec:noise-method}
 All noise statistics are computed on $\ln D$. Following Ref.~\cite{Xie2022Accelerating}, we
@@ -288,7 +266,7 @@ separately, the best of $2k$, $4k$ and $8k$ in hindsight.
 
 Recall is averaged over \alReps{} simulated campaigns (Monte Carlo standard error at most
 \alMCErrMax{} percentage points for the first three policies). Equivalent budgets interpolate
-nondecreasing mean-recall curves. The Supplementary Material specifies the algorithm and checks
+nondecreasing mean-recall curves. The Supporting Information specifies the algorithm and checks
 empirical system-value distributions, origin-averaged labels, constant noise, and calibration
 at the ends of the reliability interval (\cref{si:sec:alloc}).
 
@@ -424,7 +402,7 @@ larger box gives a diffusivity ratio of \ampEndBoxRatio{} (descriptive interval
 (\cref{si:sec:extension}); these checks do not establish size equivalence.
 The originals, the replicas and the long runs were produced in
 different batches of the data set, but none is shifted or differently spread
-(Supplementary Material, after \cref{si:tab:replicas}). Re-sampling the structure and averaging the dynamics both reduce the
+(Supporting Information, after \cref{si:tab:replicas}). Re-sampling the structure and averaging the dynamics both reduce the
 noise. A replicate that starts from a new structure samples both sources, as ensembles of
 independent runs do in other MD applications~\cite{Coveney2016Ensembles}, but it also costs a new
 equilibration; this is the classical choice between independent replications and one longer
@@ -468,7 +446,7 @@ A fingerprint random forest gives out-of-fold Pearson correlation \mlCorr{} (95\
 \mlCorrLo{} to \mlCorrHi; $R^2=\mlRTwo$) on the same screening population (\cref{tab:ml}).
 Chemical-family splits give \mlFamFineCorr{} and
 \mlFamCoarseCorr{}; their nearest training neighbours still have appreciable similarity
-(Supplementary Material), so they test interpolation within this chemical space.
+(Supporting Information), so they test interpolation within this chemical space.
 
 The model correlation slightly exceeds the point estimate of the ceiling, whose uncertainty
 rests on \nRep{} pairs. All monomers are distinct, so the excess does not come from duplicated
@@ -494,8 +472,8 @@ Against long-run screening references, the model and a system's own short run ha
 correlations \mlLongScreenModel{} and \mlLongScreenShort{}. For literature polymers evaluated
 externally, these are \mlLongLitModel{} and \mlLongLitShort{}. Shared initial structures favour
 the short-run comparison, and neither reference establishes equilibrium transport.
-System-level splits remain necessary; the trajectory-split check is reported in the Supplementary
-Material.
+System-level splits remain necessary; the trajectory-split check is reported in the Supporting
+Information.
 
 \begin{table}[ht]
 \centering
@@ -578,7 +556,7 @@ Planning at either end of the estimated reliability interval changes the top-dec
 to $\times$\alMisLoSavingTopTen{} and $\times$\alMisHiSavingTopTen{}; changing the true
 reliability to those endpoints gives $\times$\alTrueLoSavingTopTen{} to
 $\times$\alTrueHiSavingTopTen{} (\cref{si:tab:alloc-checks}). These are conditional model
-scenarios; the full comparisons and shortlist sensitivity are in the Supplementary Material.
+scenarios; the full comparisons and shortlist sensitivity are in the Supporting Information.
 
 In the calibrated Gaussian sensitivity model, savings persist when the target is the long-run
 reference (\cref{si:tab:long-target}). In the \olN{}
@@ -755,11 +733,11 @@ campaign-specific noise audit and an explicit physical target.
 
 % =============================================================================
 
-\section*{Data and code availability}
+\section*{Data and Software Availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.14 (30 November 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.14}.
+version 1.0.15 (6 December 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.15}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,
@@ -768,14 +746,15 @@ The workflow checks those controls against HTP-MD and compares pilot results wit
 reference summary. Scripts were written with Claude (Anthropic) and revised with Codex
 (OpenAI); the authors reviewed and verified the code.
 
-\section*{Supplementary material}
-Supplementary Material associated with this article (data set details and validation of the
+\begin{suppinfo}
+The Supporting Information is available free of charge: data set details and validation of the
 trajectory processing; sensitivity of the regime census and of the lag dependence; run-to-run
 reproducibility; end-point estimator; paired runs; prefix-based estimators, stopping rules and
 held-out evaluation; within-run slowdown; exploratory ion aggregation; the new SCAYLE protocol pilot; robustness of the adaptive allocation, its check on
-real runs and approximate detectability; allocation with the long run as target) is provided as a separate file.
+real runs and approximate detectability; allocation with the long run as target (PDF).
+\end{suppinfo}
 
-\section*{CRediT authorship contribution statement}
+\section*{Author Contributions}
 \par\noindent\textbf{Francisco Hernando-Gallego:}\\*
 Conceptualization, Methodology, Software, Formal analysis,
 Writing (original draft), Supervision.
@@ -785,25 +764,19 @@ Writing (original draft), Supervision.
 \par\noindent\textbf{Alfonso Campo-Camacho:} Validation, Writing (review \& editing).
 \par\noindent\textbf{Alberto G\'omez-G\'omez:} Validation, Writing (review \& editing).
 
-\section*{Declaration of competing interest}
-The authors declare that they have no known competing financial interests or personal
-relationships that could have appeared to influence the work reported in this paper.
+\begin{acknowledgement}
+The authors acknowledge SCAYLE (Supercomputaci\'on Castilla y Le\'on, Le\'on, Spain) for providing
+access to its computing infrastructure. This research did not receive any specific grant from
+funding agencies in the public, commercial, or not-for-profit sectors. During the preparation of
+this work the authors used Claude (Anthropic) and Codex (OpenAI) to assist with writing and editing
+the manuscript, as none of the authors is a native English speaker. After using these tools, the
+authors reviewed and edited the content as needed and take full responsibility for the content of
+the publication.
+\end{acknowledgement}
 
-\section*{Funding}
-This research did not receive any specific grant from funding agencies in the public, commercial,
-or not-for-profit sectors.
+\section*{Notes}
+The authors declare no competing financial interest.
 
-\section*{Acknowledgements}
-The authors acknowledge SCAYLE (Supercomputaci\'on Castilla y Le\'on, Le\'on, Spain) for
-providing access to its computing infrastructure.
-
-\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work the authors used Claude (Anthropic) and Codex (OpenAI) to assist with
-writing and editing the manuscript, as none of the authors is a native English speaker. After
-using these tools, the authors reviewed and edited the content as needed and take full
-responsibility for the content of the publication.
-
-\bibliographystyle{elsarticle-num}
 \bibliography{references}
 
 \end{document}
