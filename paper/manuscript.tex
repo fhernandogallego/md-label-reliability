@@ -1,10 +1,10 @@
 % =============================================================================
-%  Manuscript (ACS, achemso: J. Chem. Theory Comput.). Supporting Information in si.tex. Build:
+%  Manuscript (ACS, achemso: J. Chem. Inf. Model.). Supporting Information in si.tex. Build:
 %    pdflatex si && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 %  (si first: S-numbered references are imported through xr). Every number comes from the
 %  numeros*.tex files written by the analysis scripts (see ../actualizar.sh).
 % =============================================================================
-\documentclass[journal=jctcce,manuscript=article,email=true]{achemso}
+\documentclass[journal=jcisd8,manuscript=article,email=true]{achemso}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -88,15 +88,16 @@ polymer, with multi-task learning to correct the systematic difference between 5
 \SI{50}{\nano\second}~\cite{Xie2022Accelerating}. Their model treats the noise as independent of
 the polymer and the short-to-long difference as a function of chemistry to be learned. Our
 replica noise for the same conductivity labels, \genCondSd{} in natural-log units
-(\genCondSdLogTen{} in $\log_{10}$), agrees with their estimate. Four questions remain open: whether
-the short-to-long difference comes from the observation window or from the age of the
-trajectory; what fraction of the variance between candidates the noise represents, and what this
-implies for evaluating any predictor; how the noise divides between structure and dynamics,
-which decides whether new structures or more sampling reduce it; and how a fixed budget should
-be spread across candidates. Finite-trajectory diffusion estimation~\cite{He2018Variances,Bullerjahn2020Optimal,McCluskey2025Accurate,McCluskey2024kinisi},
+(\genCondSdLogTen{} in $\log_{10}$), agrees with their estimate. Four questions remain open: what fraction of the
+variance between candidates the noise represents, and what this implies for training and
+evaluating any predictor; how the noise divides between structure and dynamics, which decides
+whether new structures or more sampling reduce it; whether the short-to-long difference comes from
+the observation window or from the age of the trajectory; and how a fixed budget should be spread
+across candidates. Finite-trajectory diffusion estimation~\cite{He2018Variances,Bullerjahn2020Optimal,McCluskey2025Accurate,McCluskey2024kinisi},
 MD uncertainty analysis~\cite{Grossfield2018BestPractices,Maginn2018BestPractices} and noisy-label
-learning~\cite{Frenay2014LabelNoise} provide established tools. Replicate variability also bounds
-population prediction metrics~\cite{Brown2009Skepticism,Kramer2012Ki,LageCastellanos2019NoiseCeiling}.
+learning~\cite{Frenay2014LabelNoise} provide established tools, and the bound that replicate
+variability places on prediction metrics is known as the noise ceiling in computational
+neuroscience~\cite{LageCastellanos2019NoiseCeiling}.
 In stochastic simulation, incomplete warm-up, independent replications and selection under a
 budget are classical output-analysis problems~\cite{White1997MSER,Hoad2010WarmUp,Alexopoulos1998Output,Kim2006SelectingBest,Chen2000OCBA},
 and the choice between replicating evaluated designs and exploring new ones has been studied for
@@ -114,12 +115,12 @@ rather than accuracy against experimental or equilibrium transport properties.
 
 Building on the HTP-MD variability and denoising study, we ask which decisions are justified by
 a short-run label. The contribution is an empirically calibrated workflow connecting three
-levels of simulation output analysis. At trajectory level, equal-duration segments reveal
-ageing separately from lag dependence, exposing a source of short--long disagreement. At
-population level, replica noise is normalized by the spread of the screening candidates to
-quantify label reliability, prediction ceilings and selection uncertainty; for model developers,
-this gives the ceiling against which a predictor should be judged and, on labels the model never
-saw, a test of whether it outperforms a simulation. At campaign level,
+levels of simulation output analysis. At population level, replica noise is normalized by the
+spread of the screening candidates to quantify label reliability, prediction ceilings and selection
+uncertainty; for model developers, this gives the ceiling against which a predictor should be
+judged and, on labels the model never saw, a test of whether it outperforms a simulation. At
+trajectory level, equal-duration segments reveal ageing separately from lag dependence, exposing
+a source of short--long disagreement. At campaign level,
 the measured noise calibrates comparisons of established replication policies, quantifying the
 budget needed for a specified recall and the cost of sequential decisions. A new \pilRuns{}-run
 pilot checks the protocol and noise scale, a new campaign of \ownRuns{} runs replicates the noise
@@ -221,7 +222,13 @@ $\sigma_{\mathrm{str}}^2=\sigma_{\mathrm{run}}^2-\sigma_{\mathrm{dyn}}^2$, with 
 run of a pair is also the original replica of that system, so the two differences share a run; we
 therefore repeat the split on the \techoEndJointN{} systems that have both, resampling them jointly. We test whether the noise
 depends on mobility by the rank correlation between the absolute difference of two replicas and
-their mean. Intervals throughout are obtained by bootstrap over systems (2000 resamples).
+their mean. For an exploratory view of chemistry, we compute nine descriptors of the repeat unit,
+fixed before the analysis, with the connector markers joined so that the backbone linkage appears
+as a carbonate or urethane group. We relate each one to the absolute difference between two runs
+from different structures, in the platform's pairs and in those of our replicate campaign
+(described below), by rank correlation, also after removing the mobility level and the
+source of the pair by regression on ranks, with permutation $p$-values and Benjamini--Hochberg
+correction. Intervals throughout are obtained by bootstrap over systems (2000 resamples).
 
 \subsection{Independent replicate campaign}\label{sec:own-method}
 The platform's replicated systems overlap the long screening runs, so we ran our own replicate
@@ -239,7 +246,7 @@ lie between \ownCritLo{} and \ownCritHi{} with a 95\% interval including one. Th
 one run is then estimated from the two new structures with \cref{eq:reliability} and the same
 population spread $\sigma_{\mathrm{tot}}$, separately and pooled with the platform's pairs.
 
-\subsection{Machine-learning demonstration}\label{sec:ml-method}
+\subsection{Machine-learning evaluation}\label{sec:ml-method}
 To compare a real model with the ceiling we predict the end-point $\ln D$ of the original
 \SI{5}{\nano\second} run of each system from its monomer alone. The input is the Morgan count
 fingerprint~\cite{Rogers2010ECFP} (radius 2, 2048 bits; RDKit~\cite{RDKit}) of the monomer SMILES distributed by HTP-MD, including
@@ -258,12 +265,7 @@ we repeat the cross-validation with every trajectory, including the second runs 
 systems, as its own group, and compare the two splits on the replicated pairs whose two runs fell
 in different folds (\mlLeakPairs{} of the \nRep{}; in the other \mlLeakSameFold{} both runs were
 in the same test fold). The same out-of-fold predictions are evaluated against the new runs of the
-replicate campaign (\cref{sec:own-method}), which played no part in training.
-For an exploratory view of chemistry, we compute nine descriptors of the repeat unit, fixed before
-the analysis, with the connector markers joined so that the backbone linkage appears as a
-carbonate or urethane group. We relate each one to the absolute difference between two runs from
-different structures by rank correlation, also after removing the mobility level and the source of
-the pair by regression on ranks, with permutation $p$-values and Benjamini--Hochberg correction.
+replicate campaign, which played no part in training.
 
 \subsection{Selection from paired runs}\label{sec:selection-method}
 For the \nPairs{} pairs we compare the end-point label of the \SI{5}{\nano\second} run with the
@@ -324,90 +326,11 @@ uncertainty of the real-run bootstrap (\cref{si:sec:val-alloc}).
 % =============================================================================
 \section{Results and Discussion}\label{sec:results}
 % =============================================================================
-\subsection{Labels depend on the simulated time}\label{sec:res-time}
-After \SI{5}{\nano\second} the median effective exponent of the lithium MSD is \betaShortMed{}
-(10th to 90th percentile range \betaShortLo{} to \betaShortHi): \betaShortSubPct\% of the runs have $\beta<0.7$ and
-\betaShortDiffN{} of \nShort{} meet the diffusive criterion (\cref{fig:regime}). Ten times more
-simulation moves the distribution but does not resolve the problem: at \SI{50}{\nano\second} the
-median is \betaLongMed{} and \betaLongDiffN{} of \nLong{} runs are diffusive
-(\sensLongDiffMinN{} to \sensLongDiffMaxN{} depending on the fitting window, \cref{si:tab:sens-window}).
-In the long runs the apparent diffusivity falls steadily with the lag (\cref{fig:long}): at
-\SI{5}{\nano\second} it is a median \ratioFive{} times its value at \SI{25}{\nano\second}
-(10th to 90th percentile range \ratioFiveLo{} to \ratioFiveHi), and only \withinFifteenPct\% of the systems are
-within 25\% of the reference at \SI{15}{\nano\second} (\cref{si:tab:lag}). Rankings are far more
-stable: the Spearman correlation with the ranking at \SI{25}{\nano\second} is \rhoHalf{} already at
-\SI{0.5}{\nano\second} and \rhoFive{} at \SI{5}{\nano\second}. A short-run label is therefore an
-apparent, window-dependent quantity whose value should not be compared across studies with
-different lengths, but whose ordering carries information.
-
-Labels also depend on \emph{when} the time is simulated (\cref{fig:segments}). Analysed with its own
-data only, the first \SI{5}{\nano\second} segment of a long run is a median \segEndFirst{} times
-faster than the segments between 25 and \SI{50}{\nano\second} (95\% interval \segEndFirstLo{} to
-\segEndFirstHi; \segHalfFirst{} with the origin-averaged estimator), and it is faster in
-\segEndFracFirstPct\% of the systems (Wilcoxon signed-rank $p=\segEndWilcoxonP$). The slowdown is
-not a short transient: the apparent diffusivity keeps falling by a factor of \segEndSlope{} every
-\SI{10}{\nano\second} between 5 and \SI{50}{\nano\second}, in \segEndFracNegSlopePct\% of the
-systems, and the effective exponent of the segments decreases from \segBetaFirst{} in the first
-to \segBetaLate{} in the late ones. Lithium mobility therefore keeps decreasing throughout the
-runs, despite the \SI{5}{\nano\second} equilibration that precedes
-production~\cite{Xie2022Accelerating}, and the whole system is still relaxing
-(\cref{si:tab:slowdown}). At constant volume, the potential energy falls between the first and the
-late segments in all \slowN{} systems, by a median \slowPe{}~kcal\,mol$^{-1}$ per atom,
-\slowPeOverNoise{} times the fluctuation of its \SI{100}{\pico\second} averages, and the anion
-and the polymer slow down with lithium ($\times$\slowTfsi{} and $\times$\slowMat). Across
-systems, the slowdown of lithium follows that of the polymer (Spearman \slowCorrMat, 95\%
-interval \slowCorrMatLo{} to \slowCorrMatHi) and the relaxation of the energy (\slowCorrPe), but
-not the change in ion clustering, which is small and uncorrelated with it (\slowCorrCluster).
-The early, faster window is thus consistent with a polymer that has not finished relaxing after the
-equilibration, as expected if lithium transport is slaved to segmental
-dynamics~\cite{Borodin2006PEO,Webb2015Polyester}; these are correlations, not a demonstration of
-cause. In simulation terms this is an initialization bias that the fixed equilibration does not
-remove. Detecting the end of equilibration from the trajectory itself~\cite{Chodera2016Equilibration},
-as truncation heuristics do for the warm-up of other stochastic
-simulations~\cite{White1997MSER,Hoad2010WarmUp}, would be a natural way to start production per
-system.
-The effect is stronger for the screening polymers (\segEndFirstScreen) than for those taken from
-the literature (\segEndFirstLit).
-
-Three readings of this slowdown should be distinguished. It may be incomplete relaxation of the
-prepared structure, which a longer or adaptive equilibration would remove. At \SI{353}{\kelvin}
-some screening polymers may instead lie below their glass transition, where physical ageing
-continues over any accessible simulation time, so a longer equilibration would delay it without
-ending it. Both readings predict more ageing in slower systems, and the slowdown does grow as the
-long-run mobility falls (Spearman \slowCorrMobAll, 95\% interval \slowCorrMobAllLo{} to
-\slowCorrMobAllHi; \slowCorrMobScreen{} within the screening polymers). Part of the slowdown may
-also come from the protocol: production runs at a fixed volume taken from the preceding
-equilibration, and the pressure falls by \slowPress{}~atm between the first and the late segments,
-so the box may not match the density towards which the system relaxes; the pressure change
-correlates only weakly with the lithium slowdown (\slowCorrPress). These data cannot separate the
-three readings, and all of them bias short labels in the same direction.
-
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/fig1_time_dependence.pdf}
-\caption{Lag dependence of lithium mobility. Left: effective MSD exponents in short and long
-runs, with the operational threshold 0.9 and diffusive exponent 1 marked separately.
-Middle: $\Dapp(\tau)/\Dapp(25\,\mathrm{ns})$ in the long runs (median and 10th--90th percentiles).
-Right: ranking correlation with the 25 ns reference. All lags in the middle and right panels come
-from the same trajectories, so they are not independent estimates.}
-\label{fig:regime}\label{fig:long}
-\end{figure}
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.6\textwidth]{figures/fig7_segments.pdf}
-\caption{Apparent diffusivity of consecutive \SI{5}{\nano\second} segments of the \segN{} long
-runs, each computed from its own data, relative to the segments between 25 and
-\SI{50}{\nano\second} (shaded): median over systems and 95\% bootstrap interval.}
-\label{fig:segments}
-\end{figure}
-
 \subsection{Run-to-run noise and its sources}\label{sec:res-noise}
 A single \SI{5}{\nano\second} run deviates from the value of its system by a typical factor of
 \RepEndFactor{} for the end-point label ($\sigma_{\mathrm{run}}=\RepEndSd$ in log units) and
 \RepAvgFactor{} for the origin-averaged one, estimated from pairs of runs of the same system from
-different structures (\cref{si:tab:replicas}). Against the spread of the
+different structures (\cref{fig:noise}; \cref{si:tab:replicas}). Against the spread of the
 original screening population, the reliability of one end-point label is \RepEndIcc{} (95\% interval
 \RepEndIccLo{} to \RepEndIccHi), and \RepAvgIcc{} (\RepAvgIccLo{} to \RepAvgIccHi) for the origin-averaged
 label; the intraclass correlation within the replicated subset agrees (\RepEndIccSub{} and
@@ -500,9 +423,11 @@ by $\sqrt 2$. Differences include both structural and dynamic variation.}
 \end{figure}
 
 \subsection{A noise ceiling for learned predictors}\label{sec:res-ceiling}
-Under the additive measurement model, the reliability implies a population correlation ceiling
-of \techoEndCorr{} (95\% interval \techoEndCorrLo{} to \techoEndCorrHi) against an independent
-end-point label, and an explained-variance ceiling of \techoEndRTwo{} (\cref{tab:ceiling}).
+Under the additive measurement model, the combined reliability implies that no predictor can
+exceed a population correlation of \ownEndCombCeil{} (95\% interval \ownEndCombCeilLo{} to
+\ownEndCombCeilHi) with a single end-point label. The platform's pairs alone, on which the
+analyses below are calibrated, give a ceiling of \techoEndCorr{} (\techoEndCorrLo{} to
+\techoEndCorrHi) against an independent end-point label, and an explained-variance ceiling of \techoEndRTwo{} (\cref{tab:ceiling}).
 For the origin-averaged label these are \techoAvgCorr{} and \techoAvgRTwo. The selection recalls in the table additionally
 assume Gaussian system values and noise. Averaging independent initializations raises reliability:
 two end-point runs give \techoEndRelTwo{}, four give \techoEndRelFour{}, and reaching 0.8 requires
@@ -568,12 +493,95 @@ $n$ runs, model-implied population correlation ceiling, and Gaussian-model recal
 \centering
 \caption{Out-of-sample correlation of one random forest on monomer fingerprints with end-point
 short-run labels, for cross-validation split by system or by chemical family of the monomer
-(first three rows), and for the same predictions evaluated on the \nRep{} replicated systems
-against each of their two labels or their mean (last two rows). The ceiling is the population
-correlation implied by the reliability of the evaluation label; its interval rests on the
-run-to-run noise of the \nRep{} replicated systems, not on the \mlNSys{} systems.}\label{tab:ml}
-{\small\setlength{\tabcolsep}{3pt}\input{tabla_ml}}
+(first three rows), for the same predictions evaluated on the \nRep{} platform-replicated
+systems against each of their two labels or their mean, and on the \mlOwnN{} systems of our
+replicate campaign against one or the mean of two new-structure runs (last three rows; the final row
+uses one platform run of each system as the predictor instead of the model). The ceiling is the
+population correlation implied by the reliability of the evaluation label, from the platform's
+pairs in the upper rows and from our pairs in the lower ones.}\label{tab:ml}
+{\small\setlength{\tabcolsep}{3pt}\input{tabla_ml_completa}}
 \end{table}
+
+\subsection{Labels depend on the simulated time}\label{sec:res-time}
+The reliability above concerns the expected short-run label. Whether that label tracks long-time
+transport depends on how it changes with simulated time.
+After \SI{5}{\nano\second} the median effective exponent of the lithium MSD is \betaShortMed{}
+(10th to 90th percentile range \betaShortLo{} to \betaShortHi): \betaShortSubPct\% of the runs have $\beta<0.7$ and
+\betaShortDiffN{} of \nShort{} meet the diffusive criterion (\cref{fig:regime}). Ten times more
+simulation moves the distribution but does not resolve the problem: at \SI{50}{\nano\second} the
+median is \betaLongMed{} and \betaLongDiffN{} of \nLong{} runs are diffusive
+(\sensLongDiffMinN{} to \sensLongDiffMaxN{} depending on the fitting window, \cref{si:tab:sens-window}).
+In the long runs the apparent diffusivity falls steadily with the lag (\cref{fig:long}): at
+\SI{5}{\nano\second} it is a median \ratioFive{} times its value at \SI{25}{\nano\second}
+(10th to 90th percentile range \ratioFiveLo{} to \ratioFiveHi), and only \withinFifteenPct\% of the systems are
+within 25\% of the reference at \SI{15}{\nano\second} (\cref{si:tab:lag}). Rankings are far more
+stable: the Spearman correlation with the ranking at \SI{25}{\nano\second} is \rhoHalf{} already at
+\SI{0.5}{\nano\second} and \rhoFive{} at \SI{5}{\nano\second}. A short-run label is therefore an
+apparent, window-dependent quantity whose value should not be compared across studies with
+different lengths, but whose ordering carries information.
+
+Labels also depend on \emph{when} the time is simulated (\cref{fig:segments}). Analysed with its own
+data only, the first \SI{5}{\nano\second} segment of a long run is a median \segEndFirst{} times
+faster than the segments between 25 and \SI{50}{\nano\second} (95\% interval \segEndFirstLo{} to
+\segEndFirstHi; \segHalfFirst{} with the origin-averaged estimator), and it is faster in
+\segEndFracFirstPct\% of the systems (Wilcoxon signed-rank $p=\segEndWilcoxonP$). The slowdown is
+not a short transient: the apparent diffusivity keeps falling by a factor of \segEndSlope{} every
+\SI{10}{\nano\second} between 5 and \SI{50}{\nano\second}, in \segEndFracNegSlopePct\% of the
+systems, and the effective exponent of the segments decreases from \segBetaFirst{} in the first
+to \segBetaLate{} in the late ones. Lithium mobility therefore keeps decreasing throughout the
+runs, despite the \SI{5}{\nano\second} equilibration that precedes
+production~\cite{Xie2022Accelerating}, and the whole system is still relaxing
+(\cref{si:tab:slowdown}). At constant volume, the potential energy falls between the first and the
+late segments in all \slowN{} systems, by a median \slowPe{}~kcal\,mol$^{-1}$ per atom,
+\slowPeOverNoise{} times the fluctuation of its \SI{100}{\pico\second} averages, and the anion
+and the polymer slow down with lithium ($\times$\slowTfsi{} and $\times$\slowMat). Across
+systems, the slowdown of lithium follows that of the polymer (Spearman \slowCorrMat, 95\%
+interval \slowCorrMatLo{} to \slowCorrMatHi) and the relaxation of the energy (\slowCorrPe), but
+not the change in ion clustering, which is small and uncorrelated with it (\slowCorrCluster).
+The early, faster window is thus consistent with a polymer that has not finished relaxing after the
+equilibration, as expected if lithium transport is slaved to segmental
+dynamics~\cite{Borodin2006PEO,Webb2015Polyester}; these are correlations, not a demonstration of
+cause. In simulation terms this is an initialization bias that the fixed equilibration does not
+remove. Detecting the end of equilibration from the trajectory itself~\cite{Chodera2016Equilibration},
+as truncation heuristics do for the warm-up of other stochastic
+simulations~\cite{White1997MSER,Hoad2010WarmUp}, would be a natural way to start production per
+system.
+The effect is stronger for the screening polymers (\segEndFirstScreen) than for those taken from
+the literature (\segEndFirstLit).
+
+Three readings of this slowdown should be distinguished. It may be incomplete relaxation of the
+prepared structure, which a longer or adaptive equilibration would remove. At \SI{353}{\kelvin}
+some screening polymers may instead lie below their glass transition, where physical ageing
+continues over any accessible simulation time, so a longer equilibration would delay it without
+ending it. Both readings predict more ageing in slower systems, and the slowdown does grow as the
+long-run mobility falls (Spearman \slowCorrMobAll, 95\% interval \slowCorrMobAllLo{} to
+\slowCorrMobAllHi; \slowCorrMobScreen{} within the screening polymers). Part of the slowdown may
+also come from the protocol: production runs at a fixed volume taken from the preceding
+equilibration, and the pressure falls by \slowPress{}~atm between the first and the late segments,
+so the box may not match the density towards which the system relaxes; the pressure change
+correlates only weakly with the lithium slowdown (\slowCorrPress). These data cannot separate the
+three readings, and all of them bias short labels in the same direction.
+
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_time_dependence.pdf}
+\caption{Lag dependence of lithium mobility. Left: effective MSD exponents in short and long
+runs, with the operational threshold 0.9 and diffusive exponent 1 marked separately.
+Middle: $\Dapp(\tau)/\Dapp(25\,\mathrm{ns})$ in the long runs (median and 10th--90th percentiles).
+Right: ranking correlation with the 25 ns reference. All lags in the middle and right panels come
+from the same trajectories, so they are not independent estimates.}
+\label{fig:regime}\label{fig:long}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/fig7_segments.pdf}
+\caption{Apparent diffusivity of consecutive \SI{5}{\nano\second} segments of the \segN{} long
+runs, each computed from its own data, relative to the segments between 25 and
+\SI{50}{\nano\second} (shaded): median over systems and 95\% bootstrap interval.}
+\label{fig:segments}
+\end{figure}
 
 \subsection{Selecting candidates from one short run}\label{sec:res-selection}
 For the \nPairs{} systems simulated at both lengths, the end-point label of the
@@ -757,7 +765,7 @@ Select by expected short-run label & Replicate uncertain candidates; use a fixed
 \addlinespace
 Compare similar candidates & Use independent initial structures; assess box-size bias separately & Replication reduces variance, not necessarily temporal or finite-size bias \\
 \addlinespace
-Evaluate a learned model & Split by system; use replicated test labels & The estimated population ceiling is uncertain and model-dependent \\
+Evaluate a learned model & Split by system; compare with the noise ceiling and with one simulation on replicated test labels & The estimated population ceiling is uncertain and model-dependent \\
 \addlinespace
 Estimate equilibrium transport & Extend and test relaxation and lag stability & Even \SI{50}{\nano\second} rarely establishes the diffusive regime here \\
 \bottomrule
@@ -801,13 +809,15 @@ settings were selected and evaluated on separate halves of the systems.
 
 % =============================================================================
 \section{Conclusions}\label{sec:conclusion}
-Short MD labels exhibit both trajectory-age dependence and substantial variation across
-initializations. In HTP-MD, replica noise accounts for about half the screening-label variance;
-new replicas of randomly chosen systems give a compatible, slightly higher reliability, and a
-fingerprint predictor approaches the combined noise ceiling and predicts a replicated label better
-than one simulation does. The noise grows in slower polymers, and chemistry acts on it mainly through
-mobility. The new pilot supports the protocol and dynamical-noise scale, while the structural
-attribution remains conditional on the assumed decomposition.
+Short MD labels are noisy measurements, and their noise should be part of how models trained and
+benchmarked on them are judged. In HTP-MD, replica noise accounts for about half the
+screening-label variance; new replicas of randomly chosen systems give a compatible, slightly
+higher reliability, and a fingerprint predictor approaches the combined noise ceiling and predicts
+a replicated label better than one simulation does. The noise grows in slower polymers, and
+chemistry acts on it mainly through mobility. The labels also depend on the age of the
+trajectory, a bias that replication does not remove. The new pilot supports the protocol and
+dynamical-noise scale, while the structural attribution remains conditional on the assumed
+decomposition.
 
 Calibrated campaign simulations favour selective replication over uniform allocation for the
 expected short-run label; a single re-screening round retains much of the gain. The advantage
@@ -823,8 +833,8 @@ campaign-specific noise audit and an explicit physical target.
 \section*{Data and Software Availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.18 (20 December 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.18}.
+version 1.0.19 (20 December 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.19}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,

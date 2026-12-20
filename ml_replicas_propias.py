@@ -10,7 +10,8 @@ sistemas de resultados/etiquetas_campana.csv. Preguntas:
   2. Como predictor de la media de nuestras dos estructuras, ¿vale el modelo más o menos que UNA simulación de 5 ns
      del propio sistema (la original de HTP-MD, otra estructura)? Diferencia de correlaciones con IC bootstrap por sistema.
 Etiquetas end-point (las de entrenamiento del modelo). Necesita rdkit y scikit-learn (entorno .venv).
-Uso: .venv/bin/python ml_replicas_propias.py → resultados/ml_replicas_propias.json, paper/numeros_ml_replicas.tex
+Uso: .venv/bin/python ml_replicas_propias.py → resultados/ml_replicas_propias.json, paper/numeros_ml_replicas.tex,
+     paper/tabla_ml_completa.tex (tabla 2: la de ml_demo.py más las filas de la campaña)
 """
 import json
 import numpy as np
@@ -111,3 +112,20 @@ M["mlOwnSpModel"] = f2(R["spearman_modelo_media2"]); M["mlOwnSpSim"] = f2(R["spe
 with open("paper/numeros_ml_replicas.tex", "w") as fh:
     fh.write("% Generado por ml_replicas_propias.py. No editar a mano.\n")
     for k, v in M.items(): fh.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
+
+# Tabla 2 del manuscrito: la de ml_demo.py más las filas de la campaña propia (paper/tabla_ml_completa.tex)
+P = RP["extremos"]["propia"]; sb2 = lambda r: np.sqrt(2 * r / (1 + r))
+celda = lambda v, lo, hi: f"{v:.2f} ({lo:.2f} to {hi:.2f})"
+techo1 = celda(P["techo_correlacion"], *P["techo_correlacion_ic95"])
+techo2 = celda(sb2(P["fiabilidad"]), *(sb2(v) for v in P["fiabilidad_ic95"]))
+base = open("paper/tabla_ml.tex").read()
+assert base.count("\\bottomrule") == 1 and base.count("Replicas, ") == 2
+cuerpo = base.split("\\bottomrule")[0].replace("% Generado por ml_demo.py. No editar a mano.", "% Generado por ml_replicas_propias.py a partir de paper/tabla_ml.tex. No editar a mano.")
+cuerpo = cuerpo.replace("Replicas, ", "Platform replicas, ")
+filas = [("Our replicas, one new-structure run", celda(R["pearson_una_nuestra"], *R["pearson_una_nuestra_ic95"]), techo1),
+         ("Our replicas, mean of two runs", celda(R["pearson_media2"], *R["pearson_media2_ic95"]), techo2),
+         ("One 5 ns MD run as predictor, same label", celda(R["simulacion_original_frente_a_media2"], *R["simulacion_original_frente_a_media2_ic95"]), "as above")]
+with open("paper/tabla_ml_completa.tex", "w") as fh:
+    fh.write(cuerpo + "\\midrule\n")
+    for a, b, c in filas: fh.write(f"{a} & {R['n']} & {b} & {c} \\\\\n")
+    fh.write("\\bottomrule\n\\end{tabular}\n")

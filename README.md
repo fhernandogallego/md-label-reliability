@@ -5,12 +5,12 @@ Noise Ceilings, Independent Replicates and Replicate Allocation"* (F. Hernando-G
 D. García-Santos, A. Campo-Camacho, A. Gómez-Gómez). Preprint (earlier version, titled *"Reliability of
 Short Molecular Dynamics Runs as Screening Labels"*): ChemRxiv, https://doi.org/10.26434/chemrxiv.15010895/v1.
 
-The submission snapshot is [version 1.0.18](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.18)
+The submission snapshot is [version 1.0.19](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.19)
 (20 December 2026). It includes the full conductivity analysis, the reproducible 50-run SCAYLE
 pilot, the independent 490-run replicate campaign in 150 randomly drawn screening systems and the
 allocation analysis with the long run as target, the random forest evaluated against the campaign's
 new runs and an exploratory analysis of the chemistry of the run-to-run noise. All versions are archived on Zenodo
-under [10.5281/zenodo.23483460](https://doi.org/10.5281/zenodo.23483460); use version 1.0.18 for
+under [10.5281/zenodo.23483460](https://doi.org/10.5281/zenodo.23483460); use version 1.0.19 for
 the present manuscript.
 
 The analysis uses the public HTP-MD collection of polymer electrolyte simulations (Xie et al., *Nat. Commun.*
