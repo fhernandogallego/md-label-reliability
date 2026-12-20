@@ -23,12 +23,12 @@
 
 \input{autores}
 
-\title{Reliability of Short Molecular Dynamics Runs as Screening Labels: Noise Ceilings, Time
-Dependence and Adaptive Replicate Allocation}
+\title{How Reliable Are Molecular Dynamics Labels for Machine Learning? Noise Ceilings,
+Independent Replicates and Replicate Allocation}
 
 \abbreviations{MD, MSD, HTP-MD}
-\keywords{molecular dynamics, polymer electrolytes, measurement reliability, noise ceiling, label
-noise, replicate allocation, high-throughput screening}
+\keywords{machine learning, label noise, noise ceiling, molecular dynamics, polymer electrolytes,
+measurement reliability, replicate allocation, high-throughput screening}
 
 \begin{document}
 
@@ -41,26 +41,26 @@ noise, replicate allocation, high-throughput screening}
 \ifconductivityready\else
 \textbf{Working revision: per-trajectory conductivity input pending; conductivity results are excluded.}\par
 \fi
-Short molecular-dynamics (MD) runs increasingly supply labels to rank candidate materials and to
-train and validate machine-learning models; their value depends on their reliability. We audit it in HTP-MD (\nShort{} runs of \SI{5}{\nano\second} and \nLong{} of
-\SI{50}{\nano\second}). From \nRep{} replicated screening systems, one end-point label has
-reliability \RepEndIcc{} (95\% CI \RepEndIccLo{} to \RepEndIccHi); our own replicas of \ownN{}
-randomly drawn systems give \ownEndOwnRel{} (\ownEndOwnRelLo{} to \ownEndOwnRelHi). The combined
-estimate implies an additive-model population correlation ceiling of \ownEndCombCeil{}
-(\ownEndCombCeilLo{} to \ownEndCombCeilHi), close to the \mlCorr{} of a fingerprint random forest,
-which predicts the mean of two new runs better than one simulation of the same system does
-(\mlOwnMeanTwo{} against \mlOwnSimMeanTwo). Single-run labels therefore strongly limit model
-evaluation. Comparisons of
-dynamical realizations conditionally attribute about half of the run-to-run variance to initial
-structure, and a \pilRuns{}-run pilot supports the protocol and dynamical-noise scale. The noise
-grows in slower polymers, with chemistry acting through mobility. The labels also drift with simulated time: the first
-\SI{5}{\nano\second} segment is a median \segEndFirst{} times faster than segments at
-25--\SI{50}{\nano\second}, consistent with slow relaxation. Calibrated campaign simulations show that replicating only candidates near the
-selection cut-off matches four uniform replicates with \alEqTopTenUnifFour{} runs per candidate
-for the top 10\% and \alEqTopOneUnifFour{} for the top 1\%; the savings persist with the long-run
-reference as target ($\times$\olEstTopTenSaving{} and $\times$\olEstTopOneSaving{} in a calibrated
-Gaussian sensitivity model). The \valAlNCamp{}-system real-run comparison does not resolve
-the predicted advantage.
+Machine-learning models for materials are increasingly trained and benchmarked on labels from short
+molecular-dynamics (MD) runs, yet the reliability of these labels is seldom quantified. We audit
+lithium-diffusivity labels in HTP-MD (\nShort{} runs of \SI{5}{\nano\second} and \nLong{} of
+\SI{50}{\nano\second}) and add new simulations of our own. From \nRep{} replicated screening
+systems, one end-point label has reliability \RepEndIcc{} (95\% CI \RepEndIccLo{} to \RepEndIccHi);
+our replicas of \ownN{} randomly drawn systems give \ownEndOwnRel{} (\ownEndOwnRelLo{} to
+\ownEndOwnRelHi). The combined estimate implies an additive-model correlation ceiling of
+\ownEndCombCeil{} (\ownEndCombCeilLo{} to \ownEndCombCeilHi) for any predictor evaluated on
+single-run labels. A fingerprint random forest reaches \mlCorr{}, and against the mean of two new
+runs it outperforms one simulation of the same system (\mlOwnMeanTwo{} against \mlOwnSimMeanTwo), as
+the measurement model predicts. Model comparisons on single-run labels are therefore largely limited
+by label noise. About half of the run-to-run variance is conditionally attributed to the initial structure;
+the noise grows in slower polymers, with chemistry acting through mobility. The labels also drift
+with simulated time: the first \SI{5}{\nano\second} segment is a median \segEndFirst{} times faster
+than segments at 25--\SI{50}{\nano\second}. To obtain better labels within a budget, calibrated
+campaign simulations show that replicating only candidates near the selection cut-off matches four
+uniform replicates with \alEqTopTenUnifFour{} runs per candidate for the top 10\% and
+\alEqTopOneUnifFour{} for the top 1\%; the savings persist with the long-run reference as target
+($\times$\olEstTopTenSaving{} and $\times$\olEstTopOneSaving{} in a calibrated Gaussian sensitivity
+model).
 \ifconductivityready Anion diffusivity and cluster conductivity extend the audit.
 \else Anion diffusivity extends the audit.\fi
 \end{abstract}
@@ -68,8 +68,12 @@ the predicted advantage.
 
 % =============================================================================
 \section{Introduction}\label{sec:intro}
-Molecular dynamics (MD) increasingly supplies labels for thousands of materials, to rank
-candidates or train machine-learning models~\cite{Xie2022Accelerating}. Polymer electrolytes
+Machine learning for materials increasingly relies on simulated labels: molecular dynamics (MD)
+supplies transport properties for thousands of candidates, which are then used to train property
+predictors, to benchmark them and to rank candidates~\cite{Xie2022Accelerating}. The quality of
+these labels bounds what any model can achieve and what any benchmark can resolve, as is well known
+for noisy experimental data~\cite{Brown2009Skepticism,Kramer2012Ki}, yet for MD labels it is seldom
+measured. Polymer electrolytes
 illustrate the challenge: ion transport couples to slow polymer dynamics~\cite{Borodin2006PEO,Webb2015Polyester},
 while high-throughput campaigns can afford only short trajectories. HTP-MD distributes thousands
 of \SI{5}{\nano\second} runs and a smaller set of \SI{50}{\nano\second} runs, including raw
@@ -113,7 +117,9 @@ a short-run label. The contribution is an empirically calibrated workflow connec
 levels of simulation output analysis. At trajectory level, equal-duration segments reveal
 ageing separately from lag dependence, exposing a source of short--long disagreement. At
 population level, replica noise is normalized by the spread of the screening candidates to
-quantify label reliability, prediction ceilings and selection uncertainty. At campaign level,
+quantify label reliability, prediction ceilings and selection uncertainty; for model developers,
+this gives the ceiling against which a predictor should be judged and, on labels the model never
+saw, a test of whether it outperforms a simulation. At campaign level,
 the measured noise calibrates comparisons of established replication policies, quantifying the
 budget needed for a specified recall and the cost of sequential decisions. A new \pilRuns{}-run
 pilot checks the protocol and noise scale, a new campaign of \ownRuns{} runs replicates the noise
@@ -817,8 +823,8 @@ campaign-specific noise audit and an explicit physical target.
 \section*{Data and Software Availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.17 (20 December 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.17}.
+version 1.0.18 (20 December 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.18}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,
