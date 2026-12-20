@@ -5,10 +5,11 @@ Noise Ceilings, Time Dependence and Adaptive Replicate Allocation"* (F. Hernando
 D. García-Santos, A. Campo-Camacho, A. Gómez-Gómez). Preprint: ChemRxiv,
 https://doi.org/10.26434/chemrxiv.15010895/v1.
 
-The submission snapshot is [version 1.0.15](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.15)
-(6 December 2026). It includes the full conductivity analysis, the reproducible 50-run SCAYLE
-pilot and the allocation analysis with the long run as target. All versions are archived on Zenodo
-under [10.5281/zenodo.23483460](https://doi.org/10.5281/zenodo.23483460); use version 1.0.15 for
+The submission snapshot is [version 1.0.16](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.16)
+(20 December 2026). It includes the full conductivity analysis, the reproducible 50-run SCAYLE
+pilot, the independent 490-run replicate campaign in 150 randomly drawn screening systems and the
+allocation analysis with the long run as target. All versions are archived on Zenodo
+under [10.5281/zenodo.23483460](https://doi.org/10.5281/zenodo.23483460); use version 1.0.16 for
 the present manuscript.
 
 The analysis uses the public HTP-MD collection of polymer electrolyte simulations (Xie et al., *Nat. Commun.*
@@ -27,7 +28,7 @@ Main scripts: `analizar_curvas.py` (regime and lag dependence), `incertidumbre.p
 noise ceiling, noise sources), `analizar_prefijos.py`, `referencias.py` and `frontera.py` (truncated
 trajectories, stopping rules, cost-error frontier), `segmentos.py` (ageing within runs), `ralentizacion.py` (what slows down with the lithium: anion, polymer
 and energy relaxation), `solvatacion.py` (local polymer environment of lithium and ion aggregation), `asignacion.py` and
-`validacion_asignacion.py` (adaptive replicate allocation and its check on real runs), `objetivo_largo.py` (Gaussian long-run-target sensitivity scenarios and approximate detectability), `ampliacion.py` (pilot extension at 393 K and in a 2×2×2 box), `ml_demo.py`
+`validacion_asignacion.py` (adaptive replicate allocation and its check on real runs), `objetivo_largo.py` (Gaussian long-run-target sensitivity scenarios and approximate detectability), `ampliacion.py` (pilot extension at 393 K and in a 2×2×2 box), `replicas_propias.py` (independent replicate campaign), `ml_demo.py`
 (random forest against the noise ceiling), `generalidad.py` (the same analyses for the anion diffusivity and the ionic conductivity), `toc.py` (table-of-contents graphic);
 `comun.py` holds the shared random seed. Script comments are in Spanish.
 
@@ -61,6 +62,16 @@ summary (agreement within 1e-12). `verificar_resultados.py` also reproduces the 
 selection. The raw pilot trajectories are not needed for this compact-input analysis.
 This small protocol check does not validate adaptive allocation or resolve a structural variance component.
 
+The independent replicate campaign is complete: 490 new runs on SCAYLE. A seed fixed before the runs
+(20261212) drew 20 platform-replicated systems to check our structure generator and 150 screening systems
+without a platform replica; each of the latter has one run with new velocities and two from new
+structures (ions redeposited at random, then the platform's equilibration script). The labels and their
+HTP-MD controls are in `resultados/etiquetas_campana.csv`. `replicas_propias.py` re-draws both samples from
+the seed, checks that the labels belong to them, and recalculates the noise, reliability (own, platform and
+combined), correlation ceiling and structural share with system-bootstrap intervals. Two runs from new
+structures failed after deposition and were repeated with new deposition seeds only. The campaign checks
+the noise that calibrates the allocation policies, not the policies themselves.
+
 ### From compact inputs (no raw trajectories or network access)
 
 ```bash
@@ -70,7 +81,7 @@ python3 -m venv .venv
 ```
 
 This reads `resultados/tabla_por_trayectoria.csv`, `estructuras.csv`, `conductividad.csv`,
-`etiquetas_piloto.csv`,
+`etiquetas_piloto.csv`, `etiquetas_ampliacion.csv`, `etiquetas_campana.csv`,
 and the published per-trajectory caches. It recomputes reliability, models, calibrated campaigns,
 tables, macros and figures, including the pilot bootstrap intervals, and compiles `paper/si.pdf`
 and `paper/manuscript.pdf` if TeX is installed.

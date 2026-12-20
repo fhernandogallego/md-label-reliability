@@ -317,6 +317,66 @@ boxes for equilibrium-transport accuracy or structural sampling.
 Because the replicated box keeps the starting structure, these runs do not test the structural
 share.
 
+\section{Independent replicate campaign}\label{si:sec:own}
+\emph{Design.} With a seed fixed before any run (\ownSeed), we drew \ownValNSeed{} systems at random
+among those replicated by the platform (excluding the pilot systems) to check our structure
+generator, and \ownN{} screening systems among those with neither a platform replica nor pilot
+runs; \ownLongOverlap{} of the latter has a long run. The released workflow re-draws both samples
+from the seed and checks that the labels belong to them. Production was the dataset's protocol
+(PCFF+, NVT at \SI{353}{\kelvin}, \SI{5}{\nano\second}) on SCAYLE with LAMMPS (29 August 2024).
+Each of the \ownN{} systems received three runs: one from the original relaxed structure with new
+Gaussian velocities and no further equilibration (dynamic noise), and two from new structures.
+For a new structure, the ions were removed from the original file and redeposited at random, using
+Li and TFSI templates taken from the same file, and the platform's equilibration script was applied
+unchanged (box expanded by 1.4, deposition, minimization and 13 NVT and NPT stages reaching
+\SI{453}{\kelvin} and \SI{4000}{atm}, about \SI{6}{\nano\second}) before production. The polymer
+chains therefore start from their original configuration and are re-equilibrated with the new ion
+positions; the platform's own generator for its replicas is not documented in enough detail to
+reproduce it. The two new structures of a system differ in the deposition and velocity seeds.
+
+\emph{Generator check.} In \ownValN{} replicated systems (the \ownValNSeed{} drawn plus the three of the
+pilot extension), the spread between two of our structures divided by that between the platform's
+original and replica had to lie between \ownCritLo{} and \ownCritHi{} with a 95\% interval
+including one before the \ownN-system runs were launched. It gave \ownEndValRatio{}
+(\ownEndValRatioLo{} to \ownEndValRatioHi) for the end-point label and \ownAvgValRatio{}
+(\ownAvgValRatioLo{} to \ownAvgValRatioHi) for the origin-averaged one; with \ownValN{} systems the
+check is weak, and a moderately smaller structural renewal cannot be excluded. Our structures give
+labels \ownEndValLevel{} times the original on geometric average (\ownEndValLevelLo{} to
+\ownEndValLevelHi).
+
+\emph{Execution.} All \ownRuns{} runs were completed. Two of the 300 runs from new structures
+failed within minutes because of atom overlap after the deposition (non-finite energies) and were
+repeated with new deposition seeds only, with at most three attempts fixed in advance; one needed
+two repetitions. No completed run shows non-finite energies.
+
+\begin{table}[ht]
+\centering
+\caption{Independent replicate campaign: noise, reliability and correlation ceiling of one
+\SI{5}{\nano\second} label from the platform's replicas and from our own, with 95\% system-bootstrap
+intervals. Reliabilities are $1-\sigma_{\mathrm{run}}^2/\sigma_{\mathrm{tot}}^2$, as in the main text, with the spread of the original screening
+population; the ratio of noises resamples the two sets independently. The random forest was trained
+on end-point labels only.}\label{si:tab:own}
+\resizebox{\textwidth}{!}{\input{tabla_replicas}}
+\end{table}
+
+\emph{Results.} The noise of our replicas is \ownEndNoiseRatio{} times that of the platform's
+(\ownEndNoiseRatioLo{} to \ownEndNoiseRatioHi), so the two sets are compatible, and the reliability
+of one end-point run is \ownEndOwnRel{} (\ownEndOwnRelLo{} to \ownEndOwnRelHi) in our sample against
+\RepEndIcc{} in the platform's. Using the spread of the same \ownN{} systems instead of the population
+gives \ownEndSampleRel{} (\ownEndSampleRelLo{} to \ownEndSampleRelHi), and the one-way intraclass
+correlation is \ownEndIccSub{} (\ownEndIccSubLo{} to \ownEndIccSubHi), so the result does not depend
+on how the screening spread is estimated. The pooled estimate (\ownCombN{} systems) gives
+\ownEndCombRel{}, a correlation ceiling of \ownEndCombCeil{} and \ownEndCombRepForEight{} runs
+for a reliability of 0.8, against \techoEndRepForEight{} from the platform's replicas alone.
+In the same systems, the dynamic noise (\ownEndSdDyn) leaves \ownEndFracStructPct\%
+(\ownEndFracStructPctLo{} to \ownEndFracStructPctHi\%) of the variance to structure, close to the
+platform-based \techoEndFracStructPct\%, without using the platform's pairs. The absolute difference
+between our replicas again decreases with the level (rank correlation $\ownEndHetRho$, $p=\ownEndHetP$),
+but the contrast between the slower and faster halves is smaller than in the platform's replicas and
+its interval includes equality. Our structures and the new-velocity runs give
+labels \ownEndLevel{} and \ownEndVelLevel{} times the original on geometric average, so neither
+shifts the level.
+
 \section{Predictor split checks}\label{si:sec:ml}
 Chemical-family cross-validation uses Butina clustering with Tanimoto similarity thresholds
 \mlFamFineSim{} (\mlFamFineGroups{} groups) and \mlFamCoarseSim{} (\mlFamCoarseGroups{} groups).

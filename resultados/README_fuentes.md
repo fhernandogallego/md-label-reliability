@@ -58,7 +58,8 @@ check does not validate adaptive allocation or identify an irreducible structura
 `etiquetas_ampliacion.csv` holds per-run labels (ln D in Å²/ns, end-point and origin-averaged at
 T/2) for runs that reuse the pilot starting structures: two runs at 393 K in each of the 10 pilot
 systems, two runs in a 2×2×2 replicated box in 4 of them, and two runs from structures generated
-with the HTP-MD equilibration protocol in 3 of them (not used in the manuscript). It also repeats
+with the HTP-MD equilibration protocol in 3 of them (used only in the generator check of the
+replicate campaign below). It also repeats
 the HTP-MD control labels of those systems. `ampliacion.py` computes the ratios, dynamic-noise
 estimates and system-bootstrap intervals (`ampliacion.json`, `paper/numeros_ampliacion.tex`).
 With these sample sizes the intervals are descriptive. The replicated box keeps the starting
@@ -66,6 +67,22 @@ structure, so these runs do not test the structural share of the noise.
 The four-system box comparison has no prespecified equivalence margin; its intervals do not
 establish negligible finite-size bias. The point variance ratio only describes dynamic precision
 under the stated independence assumptions, and wall-time costs were not benchmarked.
+
+## Independent replicate campaign
+
+`etiquetas_campana.csv` holds 490 new 5 ns labels from SCAYLE (December 2026), with the same units
+and estimators as the pilot, plus the HTP-MD original (and, where it exists, replica) labels of the
+same systems as controls. Column `lote` is `campana_validacion` for the 20 platform-replicated
+systems used to check our structure generator (`htpeq_c1`, `htpeq_c2`), `campana_vel` for the
+new-velocity run (`vel_c1`) and `campana_htpeq` for the two new-structure runs of the 150 screening
+systems without a platform replica. The samples were drawn with seed 20261212 before any run;
+`replicas_propias.py` re-draws them and checks that the labels belong to them, and
+`verificar_resultados.py` checks the controls against `tabla_por_trayectoria.csv`. New structures
+keep the polymer of the original file, redeposit the ions at random and apply the HTP-MD
+equilibration script unchanged before production. Two new-structure runs failed after deposition
+(non-finite energies) and were repeated with new deposition seeds only, within a maximum of three
+attempts fixed in advance. Raw trajectories are not redistributed. The campaign checks the noise
+that calibrates the allocation policies, not the policies themselves.
 
 ## Long-run target and approximate detectability
 

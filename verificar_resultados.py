@@ -108,3 +108,21 @@ macros_amp=Path('paper/numeros_ampliacion.tex').read_text()
 assert f"\\newcommand{{\\ampTN}}{{{AM['extremos']['T393']['razon_D_393_353']['n_sistemas']}}}" in macros_amp
 assert f"\\newcommand{{\\ampEndTRatio}}{{{AM['extremos']['T393']['razon_D_393_353']['valor']:.1f}}}" in macros_amp
 print(f"Ampliación: {EA.sistema.nunique()} sistemas del piloto, controles HTP-MD verificados, macros coherentes.")
+
+# Réplicas propias: controles de HTP-MD iguales a la tabla, réplicas de HTP-MD que reproducen la fiabilidad del texto,
+# muestra sin solapamiento con los replicados y macros coherentes con el JSON
+EC=pd.read_csv('resultados/etiquetas_campana.csv')
+for modo,replica in [('htpmd_original',False),('htpmd_replica',True)]:
+    ctl=EC[EC.modo.eq(modo)].drop_duplicates('sistema').set_index('sistema')
+    src=cortas5[cortas5.carpeta.str.contains('new_config',na=False).eq(replica)].drop_duplicates('sistema').set_index('sistema').loc[ctl.index]
+    assert np.allclose(ctl.extremos,np.log(src.D_extremos),atol=1e-12) and np.allclose(ctl.medio,np.log(src.D_medio),atol=1e-12)
+assert np.isfinite(EC[['extremos','medio']]).all().all() and not EC.duplicated(['sistema','modo']).any()
+RP=read('replicas_propias'); U=read('incertidumbre')['replicas']
+for est,col in (('extremos','D_extremos'),('medio','D_medio')):
+    assert np.isclose(RP[est]['htpmd']['fiabilidad'],U[col]['fiabilidad']) and RP[est]['htpmd']['fiabilidad_ic95']==U[col]['fiabilidad_ic95']
+muestra=set(EC[EC.modo.eq('vel_c1')].sistema)
+assert len(muestra)==RP['n_muestra']==150 and not muestra & set(cortas5[cortas5.carpeta.str.contains('new_config',na=False)].sistema)
+macros_rep=Path('paper/numeros_replicas.tex').read_text()
+assert f"\\newcommand{{\\ownEndCombRel}}{{{RP['extremos']['combinada']['fiabilidad']:.2f}}}" in macros_rep
+assert f"\\newcommand{{\\ownEndOwnRel}}{{{RP['extremos']['propia']['fiabilidad']:.2f}}}" in macros_rep
+print(f"Réplicas propias: {len(muestra)} sistemas nuevos, controles HTP-MD verificados, fiabilidad de HTP-MD reproducida, macros coherentes.")

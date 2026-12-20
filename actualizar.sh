@@ -56,6 +56,7 @@ if [[ $REUSE_CAMPAIGNS -eq 1 ]]; then run asignacion.py tablas; else run asignac
 run validacion_asignacion.py
 run objetivo_largo.py
 run ml_demo.py
+run replicas_propias.py
 if [[ $WITHOUT_CONDUCTIVITY -eq 1 ]]; then run generalidad.py --sin-conductividad; else run generalidad.py; fi
 run figuras_diagnostico.py
 run toc.py
