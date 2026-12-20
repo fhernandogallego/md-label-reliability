@@ -41,28 +41,28 @@ noise, replicate allocation, high-throughput screening}
 \ifconductivityready\else
 \textbf{Working revision: per-trajectory conductivity input pending; conductivity results are excluded.}\par
 \fi
-Short molecular-dynamics (MD) runs are increasingly used as measurements: each candidate
-material receives a simulated label that is then used to rank candidates or to train and validate
-machine-learning models. As for any measurement, the value of these labels depends on their
-reliability. We audit it in HTP-MD (\nShort{} runs of \SI{5}{\nano\second} and \nLong{} of
+Short molecular-dynamics (MD) runs increasingly supply labels to rank candidate materials and to
+train and validate machine-learning models; their value depends on their reliability. We audit it in HTP-MD (\nShort{} runs of \SI{5}{\nano\second} and \nLong{} of
 \SI{50}{\nano\second}). From \nRep{} replicated screening systems, one end-point label has
 reliability \RepEndIcc{} (95\% CI \RepEndIccLo{} to \RepEndIccHi); our own replicas of \ownN{}
 randomly drawn systems give \ownEndOwnRel{} (\ownEndOwnRelLo{} to \ownEndOwnRelHi). The combined
 estimate implies an additive-model population correlation ceiling of \ownEndCombCeil{}
-(\ownEndCombCeilLo{} to \ownEndCombCeilHi), close to the \mlCorr{} of a fingerprint random forest.
-Single-run labels therefore strongly limit model evaluation. Comparisons of
+(\ownEndCombCeilLo{} to \ownEndCombCeilHi), close to the \mlCorr{} of a fingerprint random forest,
+which predicts the mean of two new runs better than one simulation of the same system does
+(\mlOwnMeanTwo{} against \mlOwnSimMeanTwo). Single-run labels therefore strongly limit model
+evaluation. Comparisons of
 dynamical realizations conditionally attribute about half of the run-to-run variance to initial
-structure, and a \pilRuns{}-run pilot supports the protocol and dynamical-noise scale. The labels also drift with simulated time: the first
+structure, and a \pilRuns{}-run pilot supports the protocol and dynamical-noise scale. The noise
+grows in slower polymers, with chemistry acting through mobility. The labels also drift with simulated time: the first
 \SI{5}{\nano\second} segment is a median \segEndFirst{} times faster than segments at
-25--\SI{50}{\nano\second}, consistent with slow relaxation. Treating replication as a sequential
-design problem, calibrated campaign simulations show that replicating only candidates near the
+25--\SI{50}{\nano\second}, consistent with slow relaxation. Calibrated campaign simulations show that replicating only candidates near the
 selection cut-off matches four uniform replicates with \alEqTopTenUnifFour{} runs per candidate
 for the top 10\% and \alEqTopOneUnifFour{} for the top 1\%; the savings persist with the long-run
 reference as target ($\times$\olEstTopTenSaving{} and $\times$\olEstTopOneSaving{} in a calibrated
 Gaussian sensitivity model). The \valAlNCamp{}-system real-run comparison does not resolve
 the predicted advantage.
-\ifconductivityready Anion diffusivity and cluster conductivity extend the audit within the same dataset.
-\else Anion diffusivity extends the audit within the same dataset.\fi
+\ifconductivityready Anion diffusivity and cluster conductivity extend the audit.
+\else Anion diffusivity extends the audit.\fi
 \end{abstract}
 
 
@@ -251,7 +251,13 @@ externally, without using literature labels for training. To measure the effect 
 we repeat the cross-validation with every trajectory, including the second runs of the replicated
 systems, as its own group, and compare the two splits on the replicated pairs whose two runs fell
 in different folds (\mlLeakPairs{} of the \nRep{}; in the other \mlLeakSameFold{} both runs were
-in the same test fold).
+in the same test fold). The same out-of-fold predictions are evaluated against the new runs of the
+replicate campaign (\cref{sec:own-method}), which played no part in training.
+For an exploratory view of chemistry, we compute nine descriptors of the repeat unit, fixed before
+the analysis, with the connector markers joined so that the backbone linkage appears as a
+carbonate or urethane group. We relate each one to the absolute difference between two runs from
+different structures by rank correlation, also after removing the mobility level and the source of
+the pair by regression on ranks, with permutation $p$-values and Benjamini--Hochberg correction.
 
 \subsection{Selection from paired runs}\label{sec:selection-method}
 For the \nPairs{} pairs we compare the end-point label of the \SI{5}{\nano\second} run with the
@@ -461,6 +467,19 @@ label: it is weak for the origin-averaged lithium label and absent for the condu
 differ by a factor of \RepEndPairFactor{} from noise alone at one standard deviation and up to
 \RepEndPairFactorNinetyFive{} at the 95\% level.
 
+Which chemistries give noisier labels? Across the \quimN{} systems with two runs from different
+structures, nine monomer descriptors fixed in advance (repeat-unit size, ether oxygens, carbonate,
+urethane, amide and amine groups, sp$^3$ fraction, side groups and fluorine) show no association
+with the size of the run-to-run difference once the mobility level is accounted for (partial rank
+correlations within $\pm\quimMaxAbsPartial$, all false-discovery-rate $q\ge\quimMinQ$;
+\cref{si:sec:chemistry}). The same descriptors do shape mobility: in the screening population,
+amide groups go with slower lithium (rank correlation $\quimAmideLevel$), consistent with
+hydrogen-bonded, stiffer backbones, while amine nitrogens and a higher sp$^3$ fraction go with faster
+lithium ($\quimAmineLevel$ and $\quimCspLevel$). Amide-containing polymers are accordingly somewhat
+noisier (\quimAmideSdWith{} against \quimAmideSdWithout; ratio \quimAmideRatio, \quimAmideRatioLo{}
+to \quimAmideRatioHi). Within this chemical space, chemistry thus affects the label noise mainly through
+the mobility it sets, so a noise model needs the expected mobility rather than chemistry-specific
+terms; this exploratory result does not exclude effects that a larger sample could resolve.
 Exploratory associations with ion aggregation, none of which identifies a mechanism, are
 reported in \cref{si:sec:solvation}.
 
@@ -510,6 +529,20 @@ therefore help distinguish model error from evaluation noise. They do not make b
 unnecessary. Xie et al. already demonstrated denoising and estimated performance equivalent to
 about four simulations for conductivity~\cite{Xie2022Accelerating}; our analysis expresses the
 label uncertainty relative to the population and its consequences for metrics.
+
+Our replicate campaign repeats this test on labels that the model never saw and that share no
+noise with any training label of the same system (\cref{si:sec:own}). In the \mlOwnN{} new systems,
+the out-of-fold predictions correlate \mlOwnOne{} with one of our new-structure runs and
+\mlOwnMeanTwo{} (\mlOwnMeanTwoLo{} to \mlOwnMeanTwoHi) with their mean, against \mlOwnMeanTwoExp{}
+predicted by the measurement model with our reliability, and \mlOwnMeanThree{} with the mean of three
+independent structures. Under that model, the implied correlation with the system value is about \mlOwnModelMu.
+As a predictor of the mean of our two runs, the model therefore outperforms a \SI{5}{\nano\second}
+simulation of the same system from another structure, whose correlation is \mlOwnSimMeanTwo{}
+(\mlOwnSimMeanTwoLo{} to \mlOwnSimMeanTwoHi; difference \mlOwnModelMinusSim, \mlOwnModelMinusSimLo{}
+to \mlOwnModelMinusSimHi), as the measurement model predicts ($\sqrt{r\,r_2}=\mlOwnSimExp$, with $r_2$ the reliability of a mean of two runs). Pooling
+information across thousands of noisy labels of related chemistries averages out run noise that a
+single simulation keeps, in line with the denoising argument of Xie et al.~\cite{Xie2022Accelerating}.
+The comparison concerns the expected short-run label, not equilibrium transport.
 
 Against long-run screening references, the model and a system's own short run have rank
 correlations \mlLongScreenModel{} and \mlLongScreenShort{}. For literature polymers evaluated
@@ -765,9 +798,10 @@ settings were selected and evaluated on separate halves of the systems.
 Short MD labels exhibit both trajectory-age dependence and substantial variation across
 initializations. In HTP-MD, replica noise accounts for about half the screening-label variance;
 new replicas of randomly chosen systems give a compatible, slightly higher reliability, and a
-fingerprint predictor approaches the combined noise ceiling. The new pilot
-supports the protocol and dynamical-noise scale, while the structural attribution remains
-conditional on the assumed decomposition.
+fingerprint predictor approaches the combined noise ceiling and predicts a replicated label better
+than one simulation does. The noise grows in slower polymers, and chemistry acts on it mainly through
+mobility. The new pilot supports the protocol and dynamical-noise scale, while the structural
+attribution remains conditional on the assumed decomposition.
 
 Calibrated campaign simulations favour selective replication over uniform allocation for the
 expected short-run label; a single re-screening round retains much of the gain. The advantage
@@ -783,12 +817,12 @@ campaign-specific noise audit and an explicit physical target.
 \section*{Data and Software Availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.16 (20 December 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.16}.
+version 1.0.17 (20 December 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.17}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,
-including the \pilRuns{} new pilot labels, the \ownRuns{} labels of the replicate campaign, their controls and the system-bootstrap intervals.
+including the \pilRuns{} new pilot labels, the \ownRuns{} labels of the replicate campaign, their controls, the out-of-fold model predictions and the system-bootstrap intervals.
 The workflow checks those controls against HTP-MD and compares pilot results with the authors'
 reference summary. Scripts were written with Claude (Anthropic) and revised with Codex
 (OpenAI); the authors reviewed and verified the code.
@@ -797,7 +831,7 @@ reference summary. Scripts were written with Claude (Anthropic) and revised with
 The Supporting Information is available free of charge: data set details and validation of the
 trajectory processing; sensitivity of the regime census and of the lag dependence; run-to-run
 reproducibility; end-point estimator; paired runs; prefix-based estimators, stopping rules and
-held-out evaluation; within-run slowdown; exploratory ion aggregation; the new SCAYLE protocol pilot; the independent replicate campaign; robustness of the adaptive allocation, its check on
+held-out evaluation; within-run slowdown; exploratory ion aggregation; the new SCAYLE protocol pilot; the independent replicate campaign; chemistry of the run-to-run noise; robustness of the adaptive allocation, its check on
 real runs and approximate detectability; allocation with the long run as target (PDF).
 \end{suppinfo}
 

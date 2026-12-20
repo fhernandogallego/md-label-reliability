@@ -126,3 +126,10 @@ macros_rep=Path('paper/numeros_replicas.tex').read_text()
 assert f"\\newcommand{{\\ownEndCombRel}}{{{RP['extremos']['combinada']['fiabilidad']:.2f}}}" in macros_rep
 assert f"\\newcommand{{\\ownEndOwnRel}}{{{RP['extremos']['propia']['fiabilidad']:.2f}}}" in macros_rep
 print(f"Réplicas propias: {len(muestra)} sistemas nuevos, controles HTP-MD verificados, fiabilidad de HTP-MD reproducida, macros coherentes.")
+
+# Random forest frente a las réplicas propias y química del ruido: macros coherentes con los JSON
+MR=read('ml_replicas_propias'); RQ=read('ruido_quimica')
+assert abs(MR['pearson_global_ml_demo']-read('ml_demo')['todas']['pearson'])<1e-12 and MR['n']==150
+assert f"\\newcommand{{\\mlOwnMeanTwo}}{{{MR['pearson_media2']:.2f}}}" in Path('paper/numeros_ml_replicas.tex').read_text()
+assert RQ['n_sistemas']==244 and f"\\newcommand{{\\quimMinQ}}{{{min(d['q_bh_parcial'] for d in RQ['descriptores'].values()):.2f}}}" in Path('paper/numeros_quimica.tex').read_text()
+print(f"Modelo frente a réplicas propias: {MR['pearson_media2']:.2f} con la media de dos; química del ruido en {RQ['n_sistemas']} sistemas: macros coherentes.")

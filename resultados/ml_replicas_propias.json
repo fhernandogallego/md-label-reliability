@@ -1,0 +1,75 @@
+{
+ "n": 150,
+ "fiabilidad_propia": 0.561418625393675,
+ "fiabilidad_2_propia": 0.7191135244106961,
+ "pearson_global_ml_demo": 0.6936210497439231,
+ "pearson_original": 0.7296884064853786,
+ "pearson_vel": 0.7324587274884026,
+ "pearson_c1": 0.6602108357762029,
+ "pearson_c2": 0.686816373191513,
+ "pearson_una_nuestra": 0.6735136044838579,
+ "pearson_media2": 0.7726973999193555,
+ "pearson_media3": 0.8288524849460588,
+ "esperado_media2": 0.7622574762576707,
+ "ganancia_media2": 0.0991837954354976,
+ "simulacion_original_frente_a_media2": 0.6436948117868073,
+ "modelo_menos_simulacion": 0.12900258813254817,
+ "spearman_modelo_media2": 0.7553135694919775,
+ "spearman_simulacion_media2": 0.620872038757278,
+ "pearson_original_ic95": [
+  0.6379471679631423,
+  0.7994666001615711
+ ],
+ "pearson_vel_ic95": [
+  0.6509615269675931,
+  0.7991606450685892
+ ],
+ "pearson_c1_ic95": [
+  0.5677422287652494,
+  0.7415535985984216
+ ],
+ "pearson_c2_ic95": [
+  0.5915741138698184,
+  0.7664178039368096
+ ],
+ "pearson_una_nuestra_ic95": [
+  0.5963049511561112,
+  0.7361829836104835
+ ],
+ "pearson_media2_ic95": [
+  0.6947889164083118,
+  0.8302502366067841
+ ],
+ "pearson_media3_ic95": [
+  0.755910826774697,
+  0.8816620354327235
+ ],
+ "esperado_media2_ic95": [
+  0.6748756136805025,
+  0.8331843327512453
+ ],
+ "ganancia_media2_ic95": [
+  0.07810678912168917,
+  0.12158434288547622
+ ],
+ "simulacion_original_frente_a_media2_ic95": [
+  0.54521107695461,
+  0.7246806321434309
+ ],
+ "modelo_menos_simulacion_ic95": [
+  0.03719808240758567,
+  0.22549719457659553
+ ],
+ "spearman_modelo_media2_ic95": [
+  0.669743063762769,
+  0.8182674273525721
+ ],
+ "spearman_simulacion_media2_ic95": [
+  0.5060788601247233,
+  0.7176239145037923
+ ],
+ "techo_una_propia": 0.7492787367820303,
+ "techo_media2_propia": 0.8480056157895984,
+ "esperado_simulacion_media2": 0.635392576582898,
+ "implicita_modelo_valor_sistema": 0.898882580568661
+}

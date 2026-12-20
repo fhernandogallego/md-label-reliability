@@ -99,3 +99,12 @@ The `cota_fiabilidad` fields in `ml_demo.json` are plug-in diagnostics of the po
 r >= corr(prediction, label)^2 under independent evaluation noise. They do not define a new
 reliability estimate or a calibrated combined confidence interval. The replica-based estimate
 and interval remain the reported reliability and ceiling.
+
+## Random forest against the campaign's runs and chemistry of the noise
+
+`ml_predicciones.csv` holds the out-of-fold random-forest predictions (ln D end-point) of the
+system-split cross-validation of `ml_demo.py`, one per screening system; `ml_replicas_propias.py`
+rebuilds them, checks that they reproduce the reported correlation and evaluates them against the
+campaign's new runs (`ml_replicas_propias.json`). `ruido_quimica.py` computes nine repeat-unit
+descriptors with RDKit from `estructuras.csv` and relates them to the run-to-run difference of the
+244 systems with two runs from different structures (`ruido_quimica.json`); the analysis is exploratory.

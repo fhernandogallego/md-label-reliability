@@ -1,0 +1,129 @@
+{
+ "n_sistemas": 244,
+ "n_htpmd": 94,
+ "n_propios": 150,
+ "descriptores": {
+  "pesados": {
+   "spearman_ruido": -0.09635799488671819,
+   "p_ruido": 0.13337481970757437,
+   "parcial_ruido": -0.09741220885971875,
+   "p_parcial_perm": 0.13008699130086993,
+   "spearman_nivel_poblacion": 0.014917215143007529,
+   "media_poblacion": 13.84224554389472,
+   "q_bh_parcial": 0.9513848615138485
+  },
+  "frac_O_eter": {
+   "spearman_ruido": -0.06488049390820289,
+   "p_ruido": 0.3128186273132843,
+   "parcial_ruido": -0.015575637026364811,
+   "p_parcial_perm": 0.817018298170183,
+   "spearman_nivel_poblacion": 0.16459058315227387,
+   "media_poblacion": 0.008713249149281134,
+   "q_bh_parcial": 0.962103789621038
+  },
+  "carbonatos": {
+   "spearman_ruido": -0.08517245732781019,
+   "p_ruido": 0.18483466004714458,
+   "parcial_ruido": -0.007087493751058492,
+   "p_parcial_perm": 0.9171082891710829,
+   "spearman_nivel_poblacion": 0.301678186184049,
+   "media_poblacion": 0.618024321172747,
+   "q_bh_parcial": 0.962103789621038
+  },
+  "uretanos": {
+   "spearman_ruido": -0.048173766952631425,
+   "p_ruido": 0.45381549872117977,
+   "parcial_ruido": -0.06428607509727537,
+   "p_parcial_perm": 0.3223677632236776,
+   "spearman_nivel_poblacion": -0.15784873746013423,
+   "media_poblacion": 0.2407129768449109,
+   "q_bh_parcial": 0.9513848615138485
+  },
+  "amidas": {
+   "spearman_ruido": 0.08656581772620808,
+   "p_ruido": 0.17772625025503463,
+   "parcial_ruido": -0.05077413669849346,
+   "p_parcial_perm": 0.43385661433856615,
+   "spearman_nivel_poblacion": -0.47099769043728906,
+   "media_poblacion": 0.4367816091954023,
+   "q_bh_parcial": 0.9513848615138485
+  },
+  "aminas": {
+   "spearman_ruido": -0.07512051041484182,
+   "p_ruido": 0.24238476110636506,
+   "parcial_ruido": 0.04094172023972671,
+   "p_parcial_perm": 0.5285471452854714,
+   "spearman_nivel_poblacion": 0.46909674468574925,
+   "media_poblacion": 0.43511577544561053,
+   "q_bh_parcial": 0.9513848615138485
+  },
+  "frac_csp3": {
+   "spearman_ruido": -0.10280162175362938,
+   "p_ruido": 0.10919689187020416,
+   "parcial_ruido": -0.02022411564006403,
+   "p_parcial_perm": 0.7478252174782521,
+   "spearman_nivel_poblacion": 0.35628879671089364,
+   "media_poblacion": 0.7713879689266996,
+   "q_bh_parcial": 0.962103789621038
+  },
+  "frac_ramificacion": {
+   "spearman_ruido": 0.01809111099126671,
+   "p_ruido": 0.7785845606313818,
+   "parcial_ruido": 0.003129756470956925,
+   "p_parcial_perm": 0.9621037896210379,
+   "spearman_nivel_poblacion": -0.08005940351797479,
+   "media_poblacion": 0.4380476465433987,
+   "q_bh_parcial": 0.962103789621038
+  },
+  "fluor": {
+   "spearman_ruido": 0.07779725548228375,
+   "p_ruido": 0.22596146309774487,
+   "parcial_ruido": 0.06470265176999024,
+   "p_parcial_perm": 0.31226877312268775,
+   "spearman_nivel_poblacion": -0.0008584608529656996,
+   "media_poblacion": 0.11244377811094453,
+   "q_bh_parcial": 0.9513848615138485
+  }
+ },
+ "clases": {
+  "enlace_uretano": {
+   "n_con": 75,
+   "n_sin": 169,
+   "sd_con": 0.35700472870249644,
+   "sd_sin": 0.31575745699994223,
+   "razon": 1.1306296044262916,
+   "razon_ic95": [
+    0.925068104127553,
+    1.368811806922845
+   ],
+   "nivel_medio_con": -2.088515288467995,
+   "nivel_medio_sin": -1.8146392647674379
+  },
+  "amida": {
+   "n_con": 102,
+   "n_sin": 142,
+   "sd_con": 0.3491239540322039,
+   "sd_sin": 0.31372554653889717,
+   "razon": 1.1128324036210353,
+   "razon_ic95": [
+    0.925850090344544,
+    1.3236953378908318
+   ],
+   "nivel_medio_con": -2.1488776493659585,
+   "nivel_medio_sin": -1.7192053672216117
+  },
+  "eter": {
+   "n_con": 31,
+   "n_sin": 213,
+   "sd_con": 0.3120930830867162,
+   "sd_sin": 0.331373806803142,
+   "razon": 0.9418157883315146,
+   "razon_ic95": [
+    0.6511326469051189,
+    1.2518195759940227
+   ],
+   "nivel_medio_con": -1.6801148998206445,
+   "nivel_medio_sin": -1.9306531478232702
+  }
+ }
+}

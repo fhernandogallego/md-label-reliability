@@ -377,6 +377,53 @@ its interval includes equality. Our structures and the new-velocity runs give
 labels \ownEndLevel{} and \ownEndVelLevel{} times the original on geometric average, so neither
 shifts the level.
 
+\emph{Random forest against our replicas.} The out-of-fold predictions of the main-text model are
+those of the system-split cross-validation; the workflow rebuilds them and checks that their overall
+correlation equals the reported one. On the \mlOwnN{} systems (end-point labels, system-bootstrap
+intervals), the predictions correlate \mlOwnOrig{} (\mlOwnOrigLo{} to \mlOwnOrigHi) with the platform's
+original label of each system, which the model did not see, and \mlOwnOne{} (\mlOwnOneLo{} to
+\mlOwnOneHi) on average with one of our new-structure runs. The difference is within sampling
+uncertainty, although training on the platform's labels could favour its generator. Against the mean
+of our two runs the correlation rises by \mlOwnGain{} (\mlOwnGainLo{} to \mlOwnGainHi) to
+\mlOwnMeanTwo, against \mlOwnMeanTwoExp{} expected from our reliability, and to \mlOwnMeanThree{}
+(\mlOwnMeanThreeLo{} to \mlOwnMeanThreeHi) against the mean of three independent structures (the
+platform's original and our two). As a predictor of the mean of our two runs, the platform's original
+run of the same system gives \mlOwnSimMeanTwo{} (expected $\sqrt{r\,r_2}=\mlOwnSimExp$, with $r_2$ the reliability of a mean of two runs), below the model;
+by rank correlation the values are \mlOwnSpModel{} for the model and \mlOwnSpSim{} for the single run.
+
+\section{Chemistry of the run-to-run noise}\label{si:sec:chemistry}
+The \quimN{} screening systems with two runs from different structures (\quimNHtp{} platform pairs
+and \quimNOwn{} of ours) are pooled. For each system, the noise indicator is the absolute difference
+between the two end-point $\ln D$ values and the mobility level is their mean. The nine descriptors
+of \cref{si:tab:chemistry} were fixed before the analysis and computed with RDKit on the repeat unit,
+joining the atoms bonded to the Cu and Au connector markers so that the backbone linkage appears as a
+carbonate group (connector on oxygen) or, in \quimUrethaneN{} systems, a urethane group (connector on nitrogen);
+the side-group fraction counts heavy atoms off the shortest backbone path between the connectors.
+Partial rank correlations remove the ranks of the level and the source of the pair by linear
+regression; their $p$-values come from \quimNPerm{} permutations and are corrected for nine tests
+(Benjamini--Hochberg $q$).
+
+\begin{table}[ht]
+\centering
+\caption{Monomer descriptors and run-to-run noise in \quimN{} screening systems with two runs from
+different structures. Mean and rank correlation with the end-point level are over the original
+screening population; correlations with the noise use the absolute difference between the two runs,
+raw and partial (level and source removed).}\label{si:tab:chemistry}
+\resizebox{\textwidth}{!}{\input{tabla_quimica}}
+\end{table}
+
+No descriptor is associated with the noise beyond the level. The raw correlations are small and
+largely follow mobility: amide groups, which go with slower lithium, have a raw correlation of
+\quimAmideRaw{} with the noise and \quimAmidePartial{} after removing the level. Grouping the systems
+gives the same picture: amide-containing systems (\quimAmideN) have noise \quimAmideSdWith{} against
+\quimAmideSdWithout{} (ratio \quimAmideRatio, \quimAmideRatioLo{} to \quimAmideRatioHi); urethane
+linkages (\quimUrethaneN), \quimUrethaneSdWith{} against \quimUrethaneSdWithout{} (ratio
+\quimUrethaneRatio, \quimUrethaneRatioLo{} to \quimUrethaneRatioHi); ether-containing units
+(\quimEtherN), \quimEtherSdWith{} against \quimEtherSdWithout{} (ratio \quimEtherRatio,
+\quimEtherRatioLo{} to \quimEtherRatioHi). Systems with amide groups or urethane linkages are slower on average. These
+descriptors are coarse, the sample has modest power for weak effects, and ether oxygens are rare in
+this chemical space, so the analysis cannot exclude chemistry-specific noise in other polymer families.
+
 \section{Predictor split checks}\label{si:sec:ml}
 Chemical-family cross-validation uses Butina clustering with Tanimoto similarity thresholds
 \mlFamFineSim{} (\mlFamFineGroups{} groups) and \mlFamCoarseSim{} (\mlFamCoarseGroups{} groups).
