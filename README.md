@@ -1,17 +1,17 @@
-# How reliable are molecular dynamics labels for machine learning?
+# How reliable are short molecular dynamics labels for machine learning?
 
-Code and derived data for the paper *"How Reliable Are Molecular Dynamics Labels for Machine Learning?
-Noise Ceilings, Independent Replicates and Replicate Allocation"* (F. Hernando-Gallego, D. Vasilev-Vasilev,
-D. García-Santos, A. Campo-Camacho, A. Gómez-Gómez). Preprint (earlier version, titled *"Reliability of
-Short Molecular Dynamics Runs as Screening Labels"*): ChemRxiv, https://doi.org/10.26434/chemrxiv.15010895/v1.
+Code and derived data for *How Reliable Are Short Molecular Dynamics Labels for Machine Learning?*
+by F. Hernando-Gallego, D. Vasilev-Vasilev, D. García-Santos, A. Campo-Camacho and A. Gómez-Gómez.
+An [earlier preprint](https://doi.org/10.26434/chemrxiv.15010895/v2) used the title
+*Reliability of Short Molecular Dynamics Runs as Screening Labels*.
 
-The submission snapshot is [version 1.0.19](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.19)
-(20 December 2026). It includes the full conductivity analysis, the reproducible 50-run SCAYLE
-pilot, the independent 490-run replicate campaign in 150 randomly drawn screening systems and the
-allocation analysis with the long run as target, the random forest evaluated against the campaign's
-new runs and an exploratory analysis of the chemistry of the run-to-run noise. All versions are archived on Zenodo
-under [10.5281/zenodo.23483460](https://doi.org/10.5281/zenodo.23483460); use version 1.0.19 for
-the present manuscript.
+[Version 1.0.20](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.20)
+(21 December 2026) includes 574 new simulations on SCAYLE. The 490-run replicate campaign
+includes 40 generator checks on 20 systems and 450 runs on 150 other systems. We evaluate a
+random forest and one simulation against a common pair of new runs. This version also excludes
+all 150 systems jointly in a sensitivity check, recalibrates allocation using those pairs and
+classifies connector carbonyls as carbonate, urethane or urea using both flanking heteroatoms.
+The [Zenodo concept record](https://doi.org/10.5281/zenodo.23483460) indexes archived versions.
 
 The analysis uses the public HTP-MD collection of polymer electrolyte simulations (Xie et al., *Nat. Commun.*
 2022, 13, 3415; *APL Mach. Learn.* 2023, 1, 046108). Raw trajectories are not redistributed here; the scripts
@@ -27,9 +27,9 @@ download what they need from the HTP-MD platform.
 
 Main scripts: `analizar_curvas.py` (regime and lag dependence), `incertidumbre.py` and `techo.py` (reliability,
 noise ceiling, noise sources), `analizar_prefijos.py`, `referencias.py` and `frontera.py` (truncated
-trajectories, stopping rules, cost-error frontier), `segmentos.py` (ageing within runs), `ralentizacion.py` (what slows down with the lithium: anion, polymer
+trajectories, stopping rules, cost-error frontier), `segmentos.py` (aging within runs), `ralentizacion.py` (what slows down with the lithium: anion, polymer
 and energy relaxation), `solvatacion.py` (local polymer environment of lithium and ion aggregation), `asignacion.py` and
-`validacion_asignacion.py` (adaptive replicate allocation and its check on real runs), `objetivo_largo.py` (Gaussian long-run-target sensitivity scenarios and approximate detectability), `ampliacion.py` (pilot extension at 393 K and in a 2×2×2 box), `replicas_propias.py` (independent replicate campaign), `ml_replicas_propias.py` (random forest against the campaign's runs), `ruido_quimica.py` (monomer chemistry and run-to-run noise), `ml_demo.py`
+`validacion_asignacion.py` (adaptive replicate allocation and its check on real runs), `objetivo_largo.py` (Gaussian long-run-target sensitivity scenarios and approximate detectability), `ampliacion.py` (pilot extension at 393 K and in a 2×2×2 box), `replicas_propias.py` (independent replicate campaign), `ml_replicas_propias.py` (random forest against the campaign's runs), `ruido_quimica.py` (monomer chemistry and run-to-run noise, using the linkage rules in `enlaces.py`), `ml_demo.py`
 (random forest against the noise ceiling), `generalidad.py` (the same analyses for the anion diffusivity and the ionic conductivity), `toc.py` (table-of-contents graphic);
 `comun.py` holds the shared random seed. Script comments are in Spanish.
 
@@ -39,8 +39,8 @@ The primary statistical population is one original 5 ns label per screening syst
 literature polymers and the system available only as a replica. The broader collection is retained
 as a sensitivity analysis. Allocation targets the expected short-run label, not equilibrium transport.
 The fingerprint model is compatible with an uncertain noise ceiling; saturation is not established.
-The predictor-based reliability inequality is reported as a conditional diagnostic, without a
-combined reliability confidence interval. Long-run-target oracle recall is a Monte Carlo mean
+The squared model correlation is a conditional diagnostic. The pooled reliability and its interval come
+from the replicate pairs, independently of this diagnostic. Long-run-target oracle recall is a Monte Carlo mean
 under the specified Gaussian model. The detectability calculation is a descriptive normal-threshold
 approximation, not calibrated power of the actual bootstrap test. Four larger-box systems do not
 establish size equivalence or a general preference for replication over increasing box size.
@@ -71,7 +71,7 @@ HTP-MD controls are in `resultados/etiquetas_campana.csv`. `replicas_propias.py`
 the seed, checks that the labels belong to them, and recalculates the noise, reliability (own, platform and
 combined), correlation ceiling and structural share with system-bootstrap intervals. Two runs from new
 structures failed after deposition and were repeated with new deposition seeds only. The campaign checks
-the noise that calibrates the allocation policies, not the policies themselves.
+the noise used to calibrate the allocation policies. Policy savings are simulated.
 
 ### From compact inputs (no raw trajectories or network access)
 

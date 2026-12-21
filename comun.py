@@ -25,16 +25,23 @@ def medidas_replicas(x, y, todas):
     return {"sd_run": sd_run, "fiabilidad": 1 - sd_run ** 2 / todas.std(ddof=1) ** 2, "icc1_subconjunto": (msb - msw) / (msb + msw)}
 
 
-def fiabilidad_bootstrap(x, y, todas, n_boot=N_BOOT, semilla=SEMILLA_BOOT):
+def fiabilidad_bootstrap(x, y, todas, n_boot=N_BOOT, semilla=SEMILLA_BOOT, *, emparejado=False):
     """Medidas de réplicas con intervalos bootstrap por sistemas (pares) y por corridas (dispersión total), remuestreados
     con reemplazo. x, y: pd.Series de ln D de las dos corridas, indexadas por sistema. El orden se fija aquí (por sistema;
-    todas, ordenadas) y el generador es propio de la llamada, así que cualquier script obtiene el mismo intervalo."""
+    todas, ordenadas). Con emparejado=True, todas es la serie de originales de esos mismos sistemas y se
+    remuestrea junto a los pares, conservando la covarianza entre numerador y denominador."""
     x = x.sort_index(); y = y.loc[x.index]; xv, yv = x.to_numpy(float), y.to_numpy(float)
-    t = np.sort(np.asarray(todas, float))
+    if emparejado:
+        if not todas.index.is_unique or not x.index.is_unique or not x.index.equals(todas.sort_index().index):
+            raise ValueError("Se necesita un original por cada sistema replicado")
+        t = todas.loc[x.index].to_numpy(float)
+    else:
+        t = np.sort(np.asarray(todas, float))
     rng = np.random.default_rng(semilla)
     m = medidas_replicas(xv, yv, t); boot = {k: [] for k in m}
     for _ in range(n_boot):
-        i = rng.integers(0, len(xv), len(xv)); j = rng.integers(0, len(t), len(t))
+        i = rng.integers(0, len(xv), len(xv))
+        j = i if emparejado else rng.integers(0, len(t), len(t))
         for k, v in medidas_replicas(xv[i], yv[i], t[j]).items(): boot[k].append(v)
     out = {k: float(v) for k, v in m.items()}
     out.update({f"{k}_ic95": ic(boot[k]) for k in m})

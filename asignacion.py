@@ -17,9 +17,9 @@ Modelo de ruido (ln D, de techo.py e incertidumbre.py: 94 sistemas con réplicas
   valor del sistema μ ~ N(0, σ_sis²), σ_sis² = r·σ_run²/(1−r)      (o forma empírica de las cortas, escalada a σ_sis)
   corrida = μ + ε, ε ~ N(0, σ(μ)²), σ(μ) = a + b·μ/σ_sis, ajustada a σ_run en la mitad lenta y en la rápida (±0,798 = media
   de |z| en cada mitad de una normal); variante "frontera_homo" con σ constante para ver si la heterocedasticidad aporta.
-Se comprueba que las diferencias entre réplicas reales son gaussianas. Métrica: recall del verdadero top-k.
+Se examina la normalidad de las diferencias entre réplicas reales. Métrica: recall del verdadero top-k.
 
-Lee resultados/techo.json, resultados/incertidumbre.json y resultados/tabla_por_trayectoria.csv (no necesita data/).
+Lee resultados/techo.json, resultados/incertidumbre.json, resultados/replicas_propias.json y resultados/tabla_por_trayectoria.csv (no necesita data/).
 Comprobaciones (al final): error Monte Carlo, fiabilidad mal estimada al planificar y re-cribado en dos etapas.
 Uso: python asignacion.py → resultados/asignacion.json, resultados/asignacion_extra.json, paper/tabla_asignacion.tex,
      paper/tabla_asignacion_extra.tex, paper/numeros_asignacion.tex, paper/figures/fig8_allocation.pdf
@@ -53,6 +53,10 @@ N = len(poblacion)
 def modelo(est):
     p = T[est]; r, sr = U[est]["fiabilidad"], U[est]["sd_run"]
     lento, rapido = p["heterocedasticidad"]["sd_run_lentos"], p["heterocedasticidad"]["sd_run_rapidos"]
+    return parametros(r, sr, lento, rapido)
+
+
+def parametros(r, sr, lento, rapido):
     return {"s_sis": float(np.sqrt(r * sr ** 2 / (1 - r))), "a": (lento + rapido) / 2, "b": (rapido - lento) / (2 * 0.798),
             "sd_run": sr, "fiabilidad": r}
 
@@ -265,6 +269,50 @@ else:
     import os
     V = json.load(open("resultados/asignacion_verdad.json")) if os.path.exists("resultados/asignacion_verdad.json") else {}
 
+# Sensibilidad adicional. A diferencia de frontera_homo, se cambia también el generador.
+# Semilla separada: añadir estos escenarios no cambia las campañas del análisis principal.
+datos_propios = json.load(open("resultados/replicas_propias.json"))["extremos"]
+ruido_propio = datos_propios["heterocedasticidad"]
+base = modelo("D_extremos")
+modelos_control = {
+    "constante": dict(base, a=base["sd_run"], b=0.0),
+    "propia": parametros(datos_propios["propia"]["fiabilidad"], datos_propios["propia"]["sd_run"],
+                         ruido_propio["sd_run_lentos"], ruido_propio["sd_run_rapidos"]),
+}
+control = {"modelos": modelos_control, "N": N, "semilla": SEMILLA, "n_mc": N_MC,
+           "presupuestos": [1.0, 1.25, 1.5, 2.0, 2.5, 3.0], "tanda": TANDA}
+ruta_control = "resultados/asignacion_control.json"
+
+
+def recall_control(politica, b, k, parametros_ruido, generador):
+    valores = []
+    for _ in range(N_MC):
+        mu = verdaderos("D_extremos", parametros_ruido, "normal", generador)
+        elegidos = politica(mu, k, b, parametros_ruido, generador)
+        valores.append(len(np.intersect1d(elegidos, mejores(mu, k))) / k)
+    return float(np.mean(valores))
+
+
+if SOLO_TABLAS:
+    guardado = json.load(open(ruta_control))
+    if any(guardado[c] != v for c, v in control.items()):
+        raise ValueError("Ha cambiado la calibración de sensibilidad. Recalcular sin 'tablas'.")
+    control = guardado
+else:
+    rng_control = np.random.default_rng(SEMILLA)
+    for nombre, mod in modelos_control.items():
+        control[nombre] = {}
+        for top in (0.01, 0.10):
+            k = round(N * top)
+            meta = recall_control(uniforme, 4, k, mod, rng_control)
+            curva = [recall_control(frontera, b, k, mod, rng_control) for b in control["presupuestos"]]
+            eq = igualar(curva, control["presupuestos"], meta)
+            if eq is None:
+                raise ValueError(f"No se alcanza el objetivo en {nombre}, top {top}")
+            control[nombre][str(top)] = {"uniforme_4": meta, "frontera": curva, "presupuesto": eq}
+    with open(ruta_control, "w") as salida:
+        json.dump(control, salida, indent=1)
+
 # ---------- Tabla, macros y figura (caso principal) ----------
 est, forma = PRINCIPAL
 B_TABLA = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0]
@@ -331,6 +379,11 @@ with open("paper/tabla_asignacion_extra.tex", "w") as fh:
         celdas.append(f"{M[f'alTwoStageTop{nt}BTwo']}\\% / {M[f'alTwoStageTop{nt}BFour']}\\% ($\\times${M[f'alTwoStageSavingTop{nt}']})")
         fh.write(f"Top {100 * top:.0f}\\% & " + " & ".join(celdas) + " \\\\\n")
     fh.write("\\bottomrule\n\\end{tabular}\n")
+for nombre, etiqueta in (("propia", "Own"), ("constante", "Flat")):
+    for top, nt in ((0.01, "One"), (0.10, "Ten")):
+        dato = control[nombre][str(top)]
+        M[f"al{etiqueta}Eq{nt}"] = f"{dato['presupuesto']:.2f}"
+        M[f"al{etiqueta}Recall{nt}"] = f"{100 * dato['uniforme_4']:.0f}"
 with open("paper/numeros_asignacion.tex", "w") as fh:
     fh.write("% Generado por asignacion.py a partir de resultados/asignacion.json. No editar a mano.\n")
     for kk, v in M.items(): fh.write(f"\\newcommand{{\\{kk}}}{{{v}}}\n")

@@ -8,14 +8,14 @@ aminas, fracción de carbonos sp3, fracción de átomos fuera de la cadena princ
   1. Rango de |diferencia| frente a cada descriptor: Spearman y parcial (residuos de rangos tras quitar nivel y fuente),
      con p de permutación y corrección de Benjamini–Hochberg para los nueve descriptores.
   2. Puente con la heterocedasticidad del texto: Spearman de cada descriptor con el nivel en la población de cribado.
-  3. Ruido por clase de cadena (enlace uretano frente a carbonato, con/sin amida, con/sin éter): σ_run y razón con IC bootstrap.
+  3. Ruido por clase de cadena (enlace uretano frente al resto, con/sin amida, con/sin éter): σ_run y razón con IC bootstrap.
 Uso: python ruido_quimica.py → resultados/ruido_quimica.json, paper/numeros_quimica.tex, paper/tabla_quimica.tex
 """
 import json
 import numpy as np
 import pandas as pd
-from rdkit import Chem, RDLogger
-from rdkit.Chem import rdMolDescriptors
+from rdkit import RDLogger
+from enlaces import descriptores, NOMBRES
 from scipy import stats
 from comun import N_BOOT, SEMILLA_BOOT, ic, originales_cribado
 
@@ -24,36 +24,6 @@ N_PERM = 10000
 T = pd.read_csv("resultados/tabla_por_trayectoria.csv")
 E = pd.read_csv("resultados/estructuras.csv")[["id", "mol_smiles"]]
 A = pd.read_csv("resultados/etiquetas_campana.csv")
-PAT = {k: Chem.MolFromSmarts(s) for k, s in {
-    "eter": "[OX2;!$(O[CX3]=O)]([#6])[#6]", "carbonato": "[OX2][CX3](=O)[OX2]", "uretano": "[NX3][CX3](=O)[OX2]",
-    "amida": "[#6][CX3](=O)[NX3]", "amina": "[NX3;!$(N[CX3]=O);!$(N[SX4])]"}.items()}
-
-
-def unidad_cerrada(smi):
-    """Unidad repetida con el enlace de la cadena: se quitan los átomos ficticios y se unen sus vecinos (Cu–X ... C(=O)–Au
-    pasa a X–C(=O)), de modo que el enlace queda como carbonato (X = O) o uretano (X = N). Devuelve también la cadena
-    principal (camino más corto entre los dos vecinos) en la molécula abierta."""
-    m = Chem.MolFromSmiles(smi)
-    cu = next(a for a in m.GetAtoms() if a.GetSymbol() == "Cu"); au = next(a for a in m.GetAtoms() if a.GetSymbol() == "Au")
-    a, b = cu.GetNeighbors()[0].GetIdx(), au.GetNeighbors()[0].GetIdx()
-    cadena = set(Chem.GetShortestPath(m, a, b))
-    rw = Chem.RWMol(m); rw.AddBond(a, b, Chem.BondType.SINGLE)
-    for i in sorted([cu.GetIdx(), au.GetIdx()], reverse=True): rw.RemoveAtom(i)
-    c = rw.GetMol(); Chem.SanitizeMol(c)
-    return c, len(cadena), m.GetAtomWithIdx(a).GetSymbol()
-
-
-def descriptores(smi):
-    m, n_cadena, enlace = unidad_cerrada(smi)
-    n = m.GetNumHeavyAtoms(); cuenta = lambda k: len(m.GetSubstructMatches(PAT[k]))
-    return {"pesados": n, "frac_O_eter": cuenta("eter") / n, "carbonatos": cuenta("carbonato"), "uretanos": cuenta("uretano"),
-            "amidas": cuenta("amida"), "aminas": cuenta("amina"), "frac_csp3": rdMolDescriptors.CalcFractionCSP3(m),
-            "frac_ramificacion": 1 - n_cadena / n, "fluor": sum(a.GetSymbol() == "F" for a in m.GetAtoms()),
-            "enlace_uretano": float(enlace == "N")}
-
-
-NOMBRES = ["pesados", "frac_O_eter", "carbonatos", "uretanos", "amidas", "aminas", "frac_csp3", "frac_ramificacion", "fluor"]
-
 # ---------- Pares (244 sistemas) ----------
 cortas = T[T.ns == 5].sort_values("id")
 rep = cortas.groupby("sistema").filter(lambda g: len(g) == 2).sort_values(["sistema", "id"])
@@ -95,7 +65,19 @@ for k, qk in zip(NOMBRES, q): R["descriptores"][k]["q_bh_parcial"] = float(qk)
 
 # ---------- Ruido por clase de cadena ----------
 sd = lambda d: float(np.sqrt(np.mean(d ** 2) / 2))
-clases = {"enlace_uretano": D.enlace_uretano > 0, "amida": D.amidas > 0, "eter": D.frac_O_eter > 0}
+clases = {"enlace_uretano": D.enlace == "uretano", "amida": D.amidas > 0, "eter": D.frac_O_eter > 0}
+R["enlaces"] = {"pares": D.enlace.value_counts().to_dict(), "poblacion": pobl.enlace.value_counts().to_dict()}
+# Resumen descriptivo separado de los nueve contrastes. Misma unidad observacional en cada columna.
+R["por_enlace"] = {}
+for k in ("carbonato", "uretano", "urea"):
+    subset = D.loc[D.enlace == k]
+    orig = pobl.loc[pobl.enlace == k, "nivel"]
+    R["por_enlace"][k] = {
+        "mediana_D": float(np.exp(orig).median()),
+        "sd_rms": sd(subset.x - subset.y),
+        "n_plataforma": int((subset.fuente == "htpmd").sum()),
+        "n_propia": int((subset.fuente == "propia").sum()),
+    }
 R["clases"] = {}
 dif = (D.x - D.y).to_numpy()
 for nombre, sel in clases.items():
@@ -128,6 +110,14 @@ M = {"quimN": str(R["n_sistemas"]), "quimNHtp": str(R["n_htpmd"]), "quimNOwn": s
      "quimCspLevel": f2(Dd["frac_csp3"]["spearman_nivel_poblacion"]), "quimCarbLevel": f2(Dd["carbonatos"]["spearman_nivel_poblacion"]),
      "quimAmideRaw": f2(Dd["amidas"]["spearman_ruido"]), "quimAmidePartial": f2(Dd["amidas"]["parcial_ruido"]),
      "quimNPerm": f"{N_PERM:,}".replace(",", "{,}")}
+for k, nom in (("carbonato", "Carbonate"), ("uretano", "Urethane"), ("urea", "Urea")):
+    M[f"quim{nom}LinkN"] = str(R["enlaces"]["pares"][k])
+    M[f"quim{nom}PopulationN"] = f"{R['enlaces']['poblacion'][k]:,}".replace(",", "{,}")
+    fila = R["por_enlace"][k]
+    M[f"quim{nom}Median"] = f"{fila['mediana_D']:.3f}"
+    M[f"quim{nom}Scale"] = f2(fila["sd_rms"])
+    M[f"quim{nom}Htp"] = str(fila["n_plataforma"])
+    M[f"quim{nom}Own"] = str(fila["n_propia"])
 for k, nom in (("amida", "Amide"), ("enlace_uretano", "Urethane"), ("eter", "Ether")):
     c = C[k]
     M[f"quim{nom}SdWith"], M[f"quim{nom}SdWithout"] = f2(c["sd_con"]), f2(c["sd_sin"])

@@ -85,19 +85,51 @@
    "q_bh_parcial": 0.9513848615138485
   }
  },
+ "enlaces": {
+  "pares": {
+   "carbonato": 142,
+   "uretano": 59,
+   "urea": 43
+  },
+  "poblacion": {
+   "carbonato": 3710,
+   "uretano": 1399,
+   "urea": 894
+  }
+ },
+ "por_enlace": {
+  "carbonato": {
+   "mediana_D": 0.17180641100339977,
+   "sd_rms": 0.31795766216408633,
+   "n_plataforma": 49,
+   "n_propia": 93
+  },
+  "uretano": {
+   "mediana_D": 0.1367543893363061,
+   "sd_rms": 0.3102107107171922,
+   "n_plataforma": 28,
+   "n_propia": 31
+  },
+  "urea": {
+   "mediana_D": 0.1165993837335347,
+   "sd_rms": 0.3850491232706241,
+   "n_plataforma": 17,
+   "n_propia": 26
+  }
+ },
  "clases": {
   "enlace_uretano": {
-   "n_con": 75,
-   "n_sin": 169,
-   "sd_con": 0.35700472870249644,
-   "sd_sin": 0.31575745699994223,
-   "razon": 1.1306296044262916,
+   "n_con": 59,
+   "n_sin": 185,
+   "sd_con": 0.3102107107171922,
+   "sd_sin": 0.3347535294620495,
+   "razon": 0.926683913432376,
    "razon_ic95": [
-    0.925068104127553,
-    1.368811806922845
+    0.732729845820374,
+    1.1356494533239065
    ],
-   "nivel_medio_con": -2.088515288467995,
-   "nivel_medio_sin": -1.8146392647674379
+   "nivel_medio_con": -1.936338357320707,
+   "nivel_medio_sin": -1.8868579421560805
   },
   "amida": {
    "n_con": 102,

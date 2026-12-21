@@ -84,7 +84,7 @@ for est, col in (("extremos", "D_extremos"), ("medio", "D_medio")):
                   "techo_correlacion_ic95": [float(np.sqrt(max(b, 0))) for b in d["fiabilidad_ic95"]],
                   "rf_fraccion_del_techo": float(rf / np.sqrt(r)), "replicas_para_0.8": float(0.8 * (1 - r) / (0.2 * r))})
         e[k] = d
-    e["propia_poblacion_de_la_muestra"] = fiabilidad_bootstrap(M.htpeq_c1, M.htpeq_c2, M.htpmd_original.to_numpy())
+    e["propia_poblacion_de_la_muestra"] = fiabilidad_bootstrap(M.htpeq_c1, M.htpeq_c2, M.htpmd_original, emparejado=True)
     rng_r = np.random.default_rng(SEMILLA_BOOT); dp = (M.htpeq_c1 - M.htpeq_c2).to_numpy(); dh = (hx - hy).to_numpy()
     razon = lambda a, b: a.std(ddof=1) / b.std(ddof=1)
     bs = [razon(dp[rng_r.integers(0, len(dp), len(dp))], dh[rng_r.integers(0, len(dh), len(dh))]) for _ in range(N_BOOT)]
@@ -100,6 +100,12 @@ for est, col in (("extremos", "D_extremos"), ("medio", "D_medio")):
                                "sd_run_lentos": float(dif[lento].std(ddof=1) / np.sqrt(2)),
                                "sd_run_rapidos": float(dif[~lento].std(ddof=1) / np.sqrt(2)),
                                "razon_lentos_rapidos": con_ic(M, lentos_rapidos)}
+    # Otras mediciones del nivel, sin reutilizar las dos etiquetas de la diferencia.
+    niveles = {"Original": M.htpmd_original, "Vel": M.vel_c1, "Both": (M.htpmd_original + M.vel_c1) / 2}
+    h = e["heterocedasticidad"]["niveles_separados"] = {}
+    for clave, proxy in niveles.items():
+        rho_alt, p_alt = stats.spearmanr(dif.abs(), proxy)
+        h[clave] = {"rho": float(rho_alt), "p": float(p_alt)}
     s_est2 = lambda q: max(sd_par(q.htpeq_c1, q.htpeq_c2) ** 2 - sd_par(q.vel_c1, q.htpmd_original) ** 2, 0)
     e["reparto"] = {"sd_run": con_ic(M, lambda q: sd_par(q.htpeq_c1, q.htpeq_c2)),
                     "sd_dinamica": con_ic(M, lambda q: sd_par(q.vel_c1, q.htpmd_original)),
@@ -131,6 +137,13 @@ Mc = {"ownN": str(R["n_muestra"]), "ownValN": str(R["extremos"]["validacion"]["r
       "ownValNSeed": str(R["n_validacion"]), "ownRuns": str(R["corridas_nuevas"]), "ownSeed": str(SEMILLA_CAMPANA),
       "ownLongOverlap": str(R["muestra_con_corrida_larga"]), "ownCombN": str(R["extremos"]["combinada"]["n_pares"]),
       "ownCritLo": f2(LIM_BAJO), "ownCritHi": f2(LIM_ALTO)}
+Mc["ownValidationRuns"] = str(len(A.query("lote == 'campana_validacion' and modo in ['htpeq_c1','htpeq_c2']")))
+Mc["ownNewRuns"] = str(len(A.query("lote == 'campana_htpeq'")))
+# El fichero de ampliación también incluye las filas del piloto como controles.
+piloto = pd.read_csv("resultados/etiquetas_piloto.csv")
+n_ampl = int((~ampl.modo.isin(piloto.modo)).sum())
+Mc["ownExtensionRuns"] = str(n_ampl)
+Mc["ownTotalRuns"] = str(R["corridas_nuevas"] + n_ampl + int((~piloto.modo.str.startswith("htpmd_")).sum()))
 for est, nom in (("extremos", "End"), ("medio", "Avg")):
     e = R[est]
     def tri(clave, d, k="valor", lo="ic95", fmt=f2):
@@ -146,6 +159,9 @@ for est, nom in (("extremos", "End"), ("medio", "Avg")):
     tri("NoiseRatio", e["razon_ruido_propia_frente_a_htpmd"])
     h = e["heterocedasticidad"]
     Mc[f"own{nom}HetRho"] = f2(h["spearman_absdif_vs_nivel"]); Mc[f"own{nom}HetP"] = f"{h['p']:.3f}"
+    for clave, alt in h["niveles_separados"].items():
+        Mc[f"own{nom}Alt{clave}Rho"] = f2(alt["rho"])
+        Mc[f"own{nom}Alt{clave}P"] = f"{alt['p']:.3f}"
     Mc[f"own{nom}SdSlow"] = f2(h["sd_run_lentos"]); Mc[f"own{nom}SdFast"] = f2(h["sd_run_rapidos"])
     tri("HetRatio", h["razon_lentos_rapidos"])
     tri("FracStructPct", e["reparto"]["frac_var_estructura"], fmt=pct)
@@ -156,7 +172,7 @@ with open("paper/numeros_replicas.tex", "w") as fh:
 
 ci = lambda nom, c: f"\\own{nom}{c}{{}} (\\own{nom}{c}Lo{{}} to \\own{nom}{c}Hi)"
 filas = [
-    (f"Generator check: SD ratio, ours / HTP-MD (\\ownValN{{}} systems)", "ValRatio"),
+    (f"Generator check: RMS ratio, ours / HTP-MD (\\ownValN{{}} systems)", "ValRatio"),
     (f"Dynamic noise, new velocities (\\ownN{{}} systems)", "SdDyn"),
     ("Run noise $\\sigma_{\\mathrm{run}}$, HTP-MD replicas (\\nRep{} systems)", "HtpSd"),
     ("Run noise $\\sigma_{\\mathrm{run}}$, our replicas (\\ownN{} systems)", "OwnSd"),

@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from comun import originales_cribado
+from comun import originales_cribado, N_BOOT, SEMILLA_BOOT
 from piloto import calcular, diferencias, macros, validar_etiquetas
 
 parser=argparse.ArgumentParser(description=__doc__)
@@ -133,3 +133,104 @@ assert abs(MR['pearson_global_ml_demo']-read('ml_demo')['todas']['pearson'])<1e-
 assert f"\\newcommand{{\\mlOwnMeanTwo}}{{{MR['pearson_media2']:.2f}}}" in Path('paper/numeros_ml_replicas.tex').read_text()
 assert RQ['n_sistemas']==244 and f"\\newcommand{{\\quimMinQ}}{{{min(d['q_bh_parcial'] for d in RQ['descriptores'].values()):.2f}}}" in Path('paper/numeros_quimica.tex').read_text()
 print(f"Modelo frente a réplicas propias: {MR['pearson_media2']:.2f} con la media de dos; química del ruido en {RQ['n_sistemas']} sistemas: macros coherentes.")
+
+# Diseño y recuento: las dos fases usan las mismas 150 identidades y 20 controles adicionales.
+new = EC[~EC.modo.str.startswith("htpmd_")]
+assert len(new) == RP["corridas_nuevas"] == 490
+assert (new.T_ns == 5).all() and (new.n_li == 50).all()
+assert new.groupby(["lote", "modo"]).size().to_dict() == {
+    ("campana_validacion", "htpeq_c1"): 20, ("campana_validacion", "htpeq_c2"): 20,
+    ("campana_vel", "vel_c1"): 150, ("campana_htpeq", "htpeq_c1"): 150, ("campana_htpeq", "htpeq_c2"): 150}
+validacion = set(EC[EC.lote == "campana_validacion"].sistema)
+assert len(validacion) == 20 and validacion <= set(rep.sistema) and validacion.isdisjoint(muestra)
+assert len(EC) == 490 + 2 * len(validacion) + len(muestra)
+for lote, modos in [("campana_validacion", ["htpeq_c1", "htpeq_c2", "htpmd_original", "htpmd_replica"]),
+                    ("campana_vel", ["vel_c1", "htpmd_original"]), ("campana_htpeq", ["htpeq_c1", "htpeq_c2"])]:
+    for modo in modos:
+        assert set(EC[(EC.lote == lote) & (EC.modo == modo)].sistema) == (validacion if lote == "campana_validacion" else muestra)
+assert r"\newcommand{\ownTotalRuns}{574}" in macros_rep
+
+# Recalcular el estimador y la diferencia pareada con los CSV, sin usar la función del generador.
+q = EC[EC.sistema.isin(muestra)].pivot(index="sistema", columns="modo", values="extremos").sort_index()
+q = q.join(pd.read_csv("resultados/ml_predicciones.csv").set_index("sistema"), validate="one_to_one")
+hold = pd.read_csv("resultados/ml_holdout.csv").set_index("sistema")
+assert set(hold.index) == muestra and MR["n_train_holdout"] == len(A) - len(muestra)
+q = q.join(hold, validate="one_to_one")
+assert np.isfinite(q.values).all()
+orig = q.htpmd_original.to_numpy()
+ref = (q.htpeq_c1.to_numpy() + q.htpeq_c2.to_numpy()) / 2
+idx = np.random.default_rng(SEMILLA_BOOT).integers(0, len(q), (N_BOOT, len(q)))
+def correlacion(x, y):
+    xc = x - x.mean(axis=-1, keepdims=True)
+    yc = y - y.mean(axis=-1, keepdims=True)
+    return (xc * yc).sum(axis=-1) / np.sqrt((xc**2).sum(axis=-1) * (yc**2).sum(axis=-1))
+def validar_cifra(clave, macro, valor, boot, dec=2):
+    lo, hi = np.quantile(boot, [.025, .975])
+    np.testing.assert_allclose([MR[clave], *MR[clave + "_ic95"]], [valor, lo, hi], atol=1e-12, rtol=0)
+    for sufijo, dato in zip(("", "Lo", "Hi"), (valor, lo, hi)):
+        assert f"\\newcommand{{\\{macro}{sufijo}}}{{{dato:.{dec}f}}}" in Path("paper/numeros_ml_replicas.tex").read_text()
+sim = correlacion(orig, ref)
+bsim = correlacion(orig[idx], ref[idx])
+validar_cifra("simulacion_original_frente_a_media2", "mlOwnSimMeanTwo", sim, bsim)
+for pred, clave, macro, delta, dm in [
+        (q.prediccion, "pearson_media2", "mlOwnMeanTwo", "modelo_menos_simulacion", "mlOwnModelMinusSim"),
+        (q.holdout, "holdout_pearson", "mlHoldPearson", "holdout_delta", "mlHoldDelta")]:
+    x = pred.to_numpy()
+    r, br = correlacion(x, ref), correlacion(x[idx], ref[idx])
+    validar_cifra(clave, macro, r, br)
+    validar_cifra(delta, dm, r - sim, br - bsim)
+err = abs(q.holdout.to_numpy() - ref) - abs(orig - ref)
+validar_cifra("holdout_delta_mae", "mlHoldDiffMae", err.mean(), err[idx].mean(axis=1), 3)
+dh = np.log(rep.sort_values("id").groupby("sistema").D_extremos.agg(["first", "last"]))
+dp = q.htpeq_c1 - q.htpeq_c2
+for clave, dif in [("propia", dp), ("combinada", pd.concat([dh["first"] - dh["last"], dp]))]:
+    fiab = 1 - dif.var(ddof=1) / (2 * np.log(A.D_extremos).var(ddof=1))
+    np.testing.assert_allclose(RP["extremos"][clave]["fiabilidad"], fiab)
+    np.testing.assert_allclose(RP["extremos"][clave]["techo_correlacion"], np.sqrt(fiab))
+matched = 1 - dp.to_numpy()[idx].var(axis=1) / (2 * orig[idx].var(axis=1))
+np.testing.assert_allclose(RP["extremos"]["propia_poblacion_de_la_muestra"]["fiabilidad_ic95"],
+                           np.quantile(matched, [.025, .975]))
+print("Campaña, fiabilidad y comparaciones pareadas del modelo verificadas desde los CSV.")
+
+# Verificación independiente sobre la unidad abierta. Buscar ambos conectores por SMARTS.
+from rdkit import Chem
+from collections import Counter
+motivos = {sym: Chem.MolFromSmarts(f"[Cu]~[{sym[0]}].[{sym[1]}]-C(=O)-[Au]")
+           for sym in ("OO", "ON", "NO", "NN")}
+def tipo(smi):
+    mol = Chem.MolFromSmiles(smi)
+    matches = [sym for sym, pat in motivos.items() if mol.HasSubstructMatch(pat)]
+    assert len(matches) == 1, smi
+    return {"OO": "carbonato", "ON": "uretano", "NO": "uretano", "NN": "urea"}[matches[0]]
+smiles = A.merge(pd.read_csv("resultados/estructuras.csv")[["id","mol_smiles"]], on="id", validate="one_to_one")
+clase = smiles.set_index("sistema").mol_smiles.map(tipo)
+dif = pd.concat([dh["first"] - dh["last"], dp])
+subgrupo = clase.loc[dif.index]
+assert len(clase) == len(A) and dif.index.is_unique and len(dif) == RQ["n_sistemas"]
+assert dict(Counter(clase)) == RQ["enlaces"]["poblacion"]
+assert dict(Counter(subgrupo)) == RQ["enlaces"]["pares"] == {"carbonato": 142, "uretano": 59, "urea": 43}
+for grupo, pref in (("carbonato", "Carbonate"), ("uretano", "Urethane"), ("urea", "Urea")):
+    dato = RQ["por_enlace"][grupo]
+    med = A.set_index("sistema").loc[clase[clase == grupo].index, "D_extremos"].median()
+    escala = np.sqrt((dif[subgrupo == grupo]**2).mean() / 2)
+    assert np.isclose(med, dato["mediana_D"]) and np.isclose(escala, dato["sd_rms"])
+    assert dato["n_propia"] == (subgrupo.loc[dp.index] == grupo).sum()
+    assert dato["n_plataforma"] == (subgrupo.loc[dh.index] == grupo).sum()
+    assert f"\\newcommand{{\\quim{pref}Median}}{{{med:.3f}}}" in Path("paper/numeros_quimica.tex").read_text()
+uretano = subgrupo.eq("uretano")
+ratio = np.sqrt((dif[uretano]**2).mean() / (dif[~uretano]**2).mean())
+assert uretano.sum() == RQ["clases"]["enlace_uretano"]["n_con"]
+assert np.isclose(ratio, RQ["clases"]["enlace_uretano"]["razon"])
+assert f"\\newcommand{{\\quimUrethaneRatio}}{{{ratio:.2f}}}" in Path("paper/numeros_quimica.tex").read_text()
+ctrl = read("asignacion_control")
+assert np.isclose(ctrl["modelos"]["propia"]["fiabilidad"], RP["extremos"]["propia"]["fiabilidad"])
+assert ctrl["modelos"]["constante"]["b"] == 0
+for modelo, pref in (("propia", "Own"), ("constante", "Flat")):
+    for t, nt in (("0.01", "One"), ("0.1", "Ten")):
+        row = ctrl[modelo][t]
+        curve = np.maximum.accumulate(row["frontera"])
+        assert curve[0] <= row["uniforme_4"] <= curve[-1]
+        eq = np.interp(row["uniforme_4"], curve, ctrl["presupuestos"])
+        assert np.isclose(eq, row["presupuesto"])
+        assert f"\\newcommand{{\\al{pref}Eq{nt}}}{{{eq:.2f}}}" in Path("paper/numeros_asignacion.tex").read_text()
+print("Enlaces terminales y sensibilidades de asignación verificados.")

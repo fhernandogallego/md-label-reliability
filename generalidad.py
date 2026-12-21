@@ -107,6 +107,8 @@ for ion, col in ETIQUETAS.items():
     e.update({"sd_run": float(sr), "fiabilidad": float(r), "fiabilidad_ic95": F["fiabilidad_ic95"], "techo": float(np.sqrt(r)),
               "fiabilidad_2rep": float(2 * r / (1 + r))})
     nivel = (xa + xb) / 2; mitad = nivel < np.median(nivel)
+    rho, p_het = stats.spearmanr(np.abs(xa - xb), nivel)
+    e.update(rho_ruido_nivel=float(rho), p_ruido_nivel=float(p_het))
     e["sd_lentos"] = float((xa - xb)[mitad].std(ddof=1) / np.sqrt(2)); e["sd_rapidos"] = float((xa - xb)[~mitad].std(ddof=1) / np.sqrt(2))
     # selección frente a la referencia larga (corrida corta original del mismo sistema)
     s3 = [s for s in L.index if s in orig_all.index]; ref = np.log(L.loc[s3, col].values); corta = np.log(orig_all.loc[s3, col].values)
@@ -161,6 +163,7 @@ M = {}
 for ion, nn in (("Li", "Li"), ("TFSI", "Tfsi"), ("Cond", "Cond")):
     if ion not in R: continue
     e = R[ion]
+    M.update({f"gen{nn}HetRho": f2(e["rho_ruido_nivel"]), f"gen{nn}HetP": f2(e["p_ruido_nivel"])})
     M.update({f"gen{nn}Rel": f2(e["fiabilidad"]), f"gen{nn}RelLo": f2(e["fiabilidad_ic95"][0]), f"gen{nn}RelHi": f2(e["fiabilidad_ic95"][1]),
               f"gen{nn}Ceil": f2(e["techo"]), f"gen{nn}Ml": f2(e["ml_pearson"]), f"gen{nn}MlMean": f2(e["ml_rep_media"]),
               f"gen{nn}MlMeanExp": f2(e["ml_rep_media_esperada"]), f"gen{nn}RhoScreen": f2(e["spearman_larga_cribado"]),

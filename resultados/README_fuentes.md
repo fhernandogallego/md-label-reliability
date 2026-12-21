@@ -108,3 +108,15 @@ rebuilds them, checks that they reproduce the reported correlation and evaluates
 campaign's new runs (`ml_replicas_propias.json`). `ruido_quimica.py` computes nine repeat-unit
 descriptors with RDKit from `estructuras.csv` and relates them to the run-to-run difference of the
 244 systems with two runs from different structures (`ruido_quimica.json`); the analysis is exploratory.
+
+The additional joint holdout in `ml_holdout.csv` contains predictions for the same 150 systems
+from one forest fitted to the other 5,853. Paired bootstrap samples keep each prediction, original
+run and both reference runs together. The within-sample denominator sensitivity also resamples
+the original with both runs. Mobility-proxy checks in `replicas_propias.json` compare absolute
+differences with the original, its velocity repeat and their mean. The linkage classes in
+`ruido_quimica.json` describe the carbonyl at the connection, using both of its single-bonded
+heteroatoms. The nine descriptors count groups over the entire unit.
+
+`asignacion_control.json` contains two additional calibration checks. One uses constant noise in
+generation and planning. The second uses SCAYLE noise, reliability and slow/fast subgroup estimates.
+Each scenario computes a new four-run uniform reference before interpolating the boundary budget.

@@ -1,7 +1,7 @@
 {
-  "title": "How reliable are molecular dynamics labels for machine learning? Code and derived data",
+  "title": "How reliable are short molecular dynamics labels for machine learning? Code and derived data",
   "upload_type": "software",
-  "description": "Submission snapshot v1.0.19 of the analysis code and compact inputs for 'How Reliable Are Molecular Dynamics Labels for Machine Learning? Noise Ceilings, Independent Replicates and Replicate Allocation' (preprint title: 'Reliability of Short Molecular Dynamics Runs as Screening Labels'). Includes the conductivity analysis, all 50 SCAYLE pilot runs and 20 HTP-MD controls with dispersion by run type, an independent 490-run replicate campaign in 150 randomly drawn screening systems with own, platform and combined reliability, the random forest evaluated against its new runs, an exploratory analysis of monomer chemistry and run-to-run noise, the allocation analysis with the long run as target and a descriptive normal-threshold detectability diagnostic, system-bootstrap intervals and manuscript sources. Model-derived oracle recall is conditional on a calibrated Gaussian sensitivity model; the diagnostic is not calibrated power of the real-run bootstrap test. No combined reliability confidence interval is asserted. Code is MIT-licensed; data rights and upstream CC BY-NC 4.0 notices are specified in LICENSE-data and resultados/README_fuentes.md. All tables, numbers and figures are regenerated from released inputs; raw trajectories are not redistributed.",
+  "description": "Version 1.0.20 of the analysis code, compact inputs and manuscript sources for 'How Reliable Are Short Molecular Dynamics Labels for Machine Learning?'. Includes the conductivity analysis, 574 new simulations on SCAYLE, paired comparisons of a fingerprint model and a single run against two other runs, a joint holdout of 150 systems, and system-bootstrap intervals. Includes three-way linkage classification, an exploratory analysis of chemistry and label noise, and simulated allocation under alternative calibrations. Raw trajectories are excluded. Code is MIT-licensed. Data rights and upstream CC BY-NC 4.0 notices are specified in LICENSE-data and resultados/README_fuentes.md.",
   "license": "MIT",
   "creators": [
     {
@@ -44,11 +44,11 @@
       "scheme": "doi"
     },
     {
-      "identifier": "10.26434/chemrxiv.15010895/v1",
+      "identifier": "10.26434/chemrxiv.15010895/v2",
       "relation": "isSupplementTo",
       "scheme": "doi"
     }
   ],
-  "version": "1.0.19",
-  "publication_date": "2026-12-20"
+  "version": "1.0.20",
+  "publication_date": "2026-12-21"
 }

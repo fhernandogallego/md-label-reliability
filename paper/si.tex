@@ -29,8 +29,7 @@
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\theequation}{S\arabic{equation}}
 
-\title{Supporting Information\\[4pt]\large How Reliable Are Molecular Dynamics Labels for Machine
-Learning? Noise Ceilings, Independent Replicates and Replicate Allocation}
+\title{Supporting Information\\[4pt]\large How Reliable Are Short Molecular Dynamics Labels for Machine Learning?}
 \author{Francisco Hernando-Gallego, Dimitar Vasilev-Vasilev, Diego Garc\'ia-Santos,\\
 Alfonso Campo-Camacho, Alberto G\'omez-G\'omez}
 \date{}
@@ -58,16 +57,16 @@ Systems simulated twice at this length & \nRep & n/a \\
 
 Raw trajectories of the \nLong{} long runs were read as a stream, keeping only ion positions
 (lithium and the nitrogen of TFSI), the polymer atoms of the types that the platform lists as
-solvating, and the system centre of mass. That list of types is the same for every system while
+solvating, and the system center of mass. That list of types is the same for every system while
 the type numbering is not, so the kept polymer atoms are not always those that coordinate lithium
 (often they are hydrogen or carbon atoms); they are used only to follow the mobility of the
 polymer. The origin-averaged lithium MSD computed from
 the extracted ion positions reproduces the curves distributed by the platform to within a relative deviation of
 \num{\valMaxDev} in every run, for lags up to 80\% of the run. Without subtracting the
-centre-of-mass motion, the MSD at a lag of \SI{25}{\nano\second} would be inflated by a median
+center-of-mass motion, the MSD at a lag of \SI{25}{\nano\second} would be inflated by a median
 factor of \driftMed{} and by up to a factor of \driftMax{} (more than 10\% in \driftFracPct\% of
 the runs); the largest factors occur in the slowest systems, where a drift of the whole system
-by a few nanometres is comparable to the displacement of the lithium ions.
+by a few nanometers is comparable to the displacement of the lithium ions.
 
 \paragraph{Availability and sampling.}
 The folder name \texttt{rand\_100} indicates a nominal random sample of \sampleNominal{} systems. The
@@ -136,7 +135,7 @@ Lag (ns) & Median ratio & 10th to 90th percentile & Within 25\% & Spearman $\rho
 \section{Slowdown within the long runs}\label{si:sec:slowdown}
 Each long run is split into ten consecutive \SI{5}{\nano\second} segments, and the first segment
 is compared with the five late ones (25 to \SI{50}{\nano\second}). Mobilities are end-point
-estimates over each segment, after subtracting the centre-of-mass motion, for lithium, for the
+estimates over each segment, after subtracting the center-of-mass motion, for lithium, for the
 nitrogen of TFSI and for the polymer atoms kept from the raw trajectory (\slowMatN{} systems that
 have any). Production is at constant volume (NVT); the potential energy and pressure are the
 segment means of the \SI{100}{\pico\second} averages written by the simulations. Ion clustering
@@ -334,20 +333,33 @@ chains therefore start from their original configuration and are re-equilibrated
 positions; the platform's own generator for its replicas is not documented in enough detail to
 reproduce it. The two new structures of a system differ in the deposition and velocity seeds.
 
-\emph{Generator check.} In \ownValN{} replicated systems (the \ownValNSeed{} drawn plus the three of the
-pilot extension), the spread between two of our structures divided by that between the platform's
-original and replica had to lie between \ownCritLo{} and \ownCritHi{} with a 95\% interval
-including one before the \ownN-system runs were launched. It gave \ownEndValRatio{}
+\emph{Generator check and timing.} Phase 1 comprised \ownValidationRuns{} runs
+in the \ownValNSeed{} validation systems and \ownN{} velocity repeats in the separate
+screening sample. Only the \ownNewRuns{} new-structure runs in phase 2 depended on the check.
+For validation we included three additional systems from the pilot extension
+(\ownValN{} in total). For each source we calculated
+$s_{\rm RMS}=\sqrt{\sum_i (y_{i1}-y_{i2})^2/(2n)}$ from paired log labels.
+We required the ratio of our estimate to the platform's to lie between \ownCritLo{}
+and \ownCritHi{} with a 95\% interval including one. The ratios were \ownEndValRatio{}
 (\ownEndValRatioLo{} to \ownEndValRatioHi) for the end-point label and \ownAvgValRatio{}
-(\ownAvgValRatioLo{} to \ownAvgValRatioHi) for the origin-averaged one; with \ownValN{} systems the
-check is weak, and a moderately smaller structural renewal cannot be excluded. Our structures give
-labels \ownEndValLevel{} times the original on geometric average (\ownEndValLevelLo{} to
-\ownEndValLevelHi).
+(\ownAvgValRatioLo{} to \ownAvgValRatioHi) for the origin-averaged label. The geometric
+mean ratio of our end-point labels to the originals was \ownEndValLevel{}
+(\ownEndValLevelLo{} to \ownEndValLevelHi). This checks dispersion of a transport label.
+It cannot establish equivalent structural sampling.
 
-\emph{Execution.} All \ownRuns{} runs were completed. Two of the 300 runs from new structures
-failed within minutes because of atom overlap after the deposition (non-finite energies) and were
-repeated with new deposition seeds only, with at most three attempts fixed in advance; one needed
-two repetitions. No completed run shows non-finite energies.
+\emph{Estimators.} We use $s_{\rm RMS}$ for the generator criterion, the within-campaign
+variance decomposition and the descriptive chemical class comparisons. It includes a possible
+systematic pair shift. For reliability and comparisons of run noise between cohorts we use
+the sample standard deviation of the differences divided by $\sqrt{2}$, which removes the
+mean shift. For population reliability, we resample the pairs and the full set of original
+labels separately. For the sensitivity estimate using only the \ownN{} systems, we resample
+each original and its two replicas together.
+
+\emph{Execution.} All \ownRuns{} runs were completed. Two of the \ownNewRuns{} runs
+from new structures failed within minutes because of atom overlap after deposition
+(non-finite energies). We repeated them with new deposition seeds only, with at most
+three attempts fixed in advance. One needed two repetitions. No completed run showed
+non-finite energies.
 
 \begin{table}[ht]
 \centering
@@ -364,8 +376,7 @@ on end-point labels only.}\label{si:tab:own}
 of one end-point run is \ownEndOwnRel{} (\ownEndOwnRelLo{} to \ownEndOwnRelHi) in our sample against
 \RepEndIcc{} in the platform's. Using the spread of the same \ownN{} systems instead of the population
 gives \ownEndSampleRel{} (\ownEndSampleRelLo{} to \ownEndSampleRelHi), and the one-way intraclass
-correlation is \ownEndIccSub{} (\ownEndIccSubLo{} to \ownEndIccSubHi), so the result does not depend
-on how the screening spread is estimated. The pooled estimate (\ownCombN{} systems) gives
+correlation is \ownEndIccSub{} (\ownEndIccSubLo{} to \ownEndIccSubHi), giving similar point estimates across these choices of spread. The pooled estimate (\ownCombN{} systems) gives
 \ownEndCombRel{}, a correlation ceiling of \ownEndCombCeil{} and \ownEndCombRepForEight{} runs
 for a reliability of 0.8, against \techoEndRepForEight{} from the platform's replicas alone.
 In the same systems, the dynamic noise (\ownEndSdDyn) leaves \ownEndFracStructPct\%
@@ -374,31 +385,57 @@ platform-based \techoEndFracStructPct\%, without using the platform's pairs. The
 between our replicas again decreases with the level (rank correlation $\ownEndHetRho$, $p=\ownEndHetP$),
 but the contrast between the slower and faster halves is smaller than in the platform's replicas and
 its interval includes equality. Our structures and the new-velocity runs give
-labels \ownEndLevel{} and \ownEndVelLevel{} times the original on geometric average, so neither
-shifts the level.
+labels \ownEndLevel{} and \ownEndVelLevel{} times the original on geometric average, with both intervals including one.
 
-\emph{Random forest against our replicas.} The out-of-fold predictions of the main-text model are
-those of the system-split cross-validation; the workflow rebuilds them and checks that their overall
-correlation equals the reported one. On the \mlOwnN{} systems (end-point labels, system-bootstrap
-intervals), the predictions correlate \mlOwnOrig{} (\mlOwnOrigLo{} to \mlOwnOrigHi) with the platform's
-original label of each system, which the model did not see, and \mlOwnOne{} (\mlOwnOneLo{} to
-\mlOwnOneHi) on average with one of our new-structure runs. The difference is within sampling
-uncertainty, although training on the platform's labels could favour its generator. Against the mean
-of our two runs the correlation rises by \mlOwnGain{} (\mlOwnGainLo{} to \mlOwnGainHi) to
-\mlOwnMeanTwo, against \mlOwnMeanTwoExp{} expected from our reliability, and to \mlOwnMeanThree{}
-(\mlOwnMeanThreeLo{} to \mlOwnMeanThreeHi) against the mean of three independent structures (the
-platform's original and our two). As a predictor of the mean of our two runs, the platform's original
-run of the same system gives \mlOwnSimMeanTwo{} (expected $\sqrt{r\,r_2}=\mlOwnSimExp$, with $r_2$ the reliability of a mean of two runs), below the model;
-by rank correlation the values are \mlOwnSpModel{} for the model and \mlOwnSpSim{} for the single run.
+\emph{Mobility proxy.} Because the primary noise indicator $|B-C|$ and mobility proxy
+$(B+C)/2$ use the same observations, we also estimated end-point mobility from separate
+runs. Spearman correlations of $|B-C|$ with the original $A$, its new-velocity repeat $V$,
+and $(A+V)/2$ were $\ownEndAltOriginalRho$ ($p=\ownEndAltOriginalP$),
+$\ownEndAltVelRho$ ($p=\ownEndAltVelP$) and $\ownEndAltBothRho$ ($p=\ownEndAltBothP$),
+respectively. These exploratory estimates are smaller in magnitude than
+$\ownEndHetRho$. The proxies have different measurement errors, and $A$ and $V$ share a
+starting structure. For the origin-averaged label, the correlation using the pair mean
+was $\ownAvgHetRho$ ($p=\ownAvgHetP$) and that using $(A+V)/2$ was
+$\ownAvgAltBothRho$ ($p=\ownAvgAltBothP$).
+
+\emph{Random forest against our replicas.} The system-split predictions $f$ correlate
+\mlOwnOrig{} (\mlOwnOrigLo{} to \mlOwnOrigHi) with $A$. Write $r$ for the reliability from
+our pairs and $r_2=2r/(1+r)$. The average correlation
+$\bar c=[\rho(f,B)+\rho(f,C)]/2$ is \mlOwnOne{} (\mlOwnOneLo{} to \mlOwnOneHi).
+For independent run errors of equal variance, uncorrelated with the prediction, the
+plug-in expectation for the two-run mean is $\bar c\sqrt{r_2/r}=\mlOwnMeanTwoExp$.
+We observe \mlOwnMeanTwo{}, a gain of \mlOwnGain{} (\mlOwnGainLo{} to \mlOwnGainHi).
+For the comparison of $A$ with $(B+C)/2$, assuming in addition that all three runs are
+exchangeable measurements of the same expected label gives
+$\sqrt{r\,r_2}=\mlOwnSimExp$, compared with \mlOwnSimMeanTwo{} observed.
+These are internal consistency checks because the estimates of $r$ and $\bar c$ use
+$B$ and $C$ themselves. Different structure generators could violate exchangeability.
+The Spearman correlations against the two-run mean are \mlOwnSpModel{} for the model and
+\mlOwnSpSim{} for $A$. Against the three-run mean including $A$, the model has Pearson
+correlation \mlOwnMeanThree{} (\mlOwnMeanThreeLo{} to \mlOwnMeanThreeHi).
+
+\emph{Joint holdout.} In an additional analysis we fit a single forest with the original
+hyperparameters and seed to the other \mlHoldTrain{} systems. None of the \mlOwnN{}
+evaluation systems contributed a training label. Against $(B+C)/2$ the correlation was
+\mlHoldPearson{} (\mlHoldPearsonLo{} to \mlHoldPearsonHi), with a paired advantage over
+$A$ of \mlHoldDelta{} (\mlHoldDeltaLo{} to \mlHoldDeltaHi). The MAE in $\ln D$ was
+\mlHoldMae{} for the model and \mlHoldSimMae{} for $A$, a difference of
+$\mlHoldDiffMae$ ($\mlHoldDiffMaeLo$ to $\mlHoldDiffMaeHi$). We resampled the entire
+tuple of predictions and labels for each system, keeping the trained model fixed.
 
 \section{Chemistry of the run-to-run noise}\label{si:sec:chemistry}
 The \quimN{} screening systems with two runs from different structures (\quimNHtp{} platform pairs
 and \quimNOwn{} of ours) are pooled. For each system, the noise indicator is the absolute difference
 between the two end-point $\ln D$ values and the mobility level is their mean. The nine descriptors
 of \cref{si:tab:chemistry} were fixed before the analysis and computed with RDKit on the repeat unit,
-joining the atoms bonded to the Cu and Au connector markers so that the backbone linkage appears as a
-carbonate group (connector on oxygen) or, in \quimUrethaneN{} systems, a urethane group (connector on nitrogen);
-the side-group fraction counts heavy atoms off the shortest backbone path between the connectors.
+joining the neighbors of the Cu and Au markers and removing the markers. We classified
+the linkage by both single-bonded heteroatoms at the connector carbonyl. Of the
+\quimN{} pairs, \quimCarbonateLinkN{} have carbonate linkages (O, O),
+\quimUrethaneLinkN{} urethane linkages (N, O in either orientation) and
+\quimUreaLinkN{} urea linkages (N, N). These classes refer only to the newly formed
+linkage. The functional-group descriptors count groups throughout the repeat unit, including
+any additional carbamates. The side-group fraction counts heavy atoms off the shortest
+backbone path between the connectors.
 Partial rank correlations remove the ranks of the level and the source of the pair by linear
 regression; their $p$-values come from \quimNPerm{} permutations and are corrected for nine tests
 (Benjamini--Hochberg $q$).
@@ -412,15 +449,34 @@ raw and partial (level and source removed).}\label{si:tab:chemistry}
 \resizebox{\textwidth}{!}{\input{tabla_quimica}}
 \end{table}
 
-No descriptor is associated with the noise beyond the level. The raw correlations are small and
-largely follow mobility: amide groups, which go with slower lithium, have a raw correlation of
-\quimAmideRaw{} with the noise and \quimAmidePartial{} after removing the level. Grouping the systems
-gives the same picture: amide-containing systems (\quimAmideN) have noise \quimAmideSdWith{} against
-\quimAmideSdWithout{} (ratio \quimAmideRatio, \quimAmideRatioLo{} to \quimAmideRatioHi); urethane
-linkages (\quimUrethaneN), \quimUrethaneSdWith{} against \quimUrethaneSdWithout{} (ratio
-\quimUrethaneRatio, \quimUrethaneRatioLo{} to \quimUrethaneRatioHi); ether-containing units
-(\quimEtherN), \quimEtherSdWith{} against \quimEtherSdWithout{} (ratio \quimEtherRatio,
-\quimEtherRatioLo{} to \quimEtherRatioHi). Systems with amide groups or urethane linkages are slower on average. These
+\begin{table}[!htbp]
+\centering
+\caption{Exploratory breakdown by the linkage formed at the connectors. Median end-point
+lithium $D$ (\AA$^2$/ns) uses one original label per screening system. The last column
+summarizes the paired differences in $\ln D$ across both sources. These unadjusted summaries
+are separate from the nine descriptor tests.}\label{si:tab:linkage}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Linkage & Systems & Median $D$ & HTP-MD pairs & SCAYLE pairs & $s_{\rm RMS}$\\
+\midrule
+Carbonate & \quimCarbonatePopulationN & \quimCarbonateMedian & \quimCarbonateHtp & \quimCarbonateOwn & \quimCarbonateScale\\
+Urethane & \quimUrethanePopulationN & \quimUrethaneMedian & \quimUrethaneHtp & \quimUrethaneOwn & \quimUrethaneScale\\
+Urea & \quimUreaPopulationN & \quimUreaMedian & \quimUreaHtp & \quimUreaOwn & \quimUreaScale\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+We detected no residual rank association after adjustment for level and source. Amide count, which is associated with slower lithium, has a raw correlation of
+\quimAmideRaw{} with the noise and \quimAmidePartial{} after removing the level. For each chemical class, we compare $s_{\rm RMS}$ with the value for all other
+systems. The estimates for polymers with and without amides are \quimAmideSdWith{} and
+\quimAmideSdWithout{} (ratio \quimAmideRatio, \quimAmideRatioLo{} to \quimAmideRatioHi,
+\quimAmideN{} with amides). The corresponding values are \quimUrethaneSdWith{} and
+\quimUrethaneSdWithout{} for urethane linkages (ratio \quimUrethaneRatio,
+\quimUrethaneRatioLo{} to \quimUrethaneRatioHi), and \quimEtherSdWith{} and
+\quimEtherSdWithout{} for ether-containing units (ratio \quimEtherRatio,
+\quimEtherRatioLo{} to \quimEtherRatioHi, \quimEtherN{} with ethers). All three ratio intervals include one. These
 descriptors are coarse, the sample has modest power for weak effects, and ether oxygens are rare in
 this chemical space, so the analysis cannot exclude chemistry-specific noise in other polymer families.
 
@@ -470,14 +526,14 @@ origin-averaged apparent diffusivity at a lag of \SI{25}{\nano\second} from the
 \caption{Recall of the best systems according to the \SI{50}{\nano\second} reference when they are
 selected from the \SI{5}{\nano\second} run of the same system (\nPairs{} systems; the last rows
 only the \ScrN{} screening polymers). Intervals by bootstrap over systems; ``Random'' is the expected
-recall of a random selection of $k$ systems. All recalls are optimistic, because the two runs of a
+recall of a random selection of $k$ systems. Recall may be optimistic because the two runs of a
 pair share their initial structure.}
 \label{si:tab:selection}
 \input{tabla_seleccion}
 \end{table}
 
 \section{Prefix-based estimators and stopping rules}\label{si:sec:prefix}
-Prefixes use unwrapped lithium positions after subtracting the whole-system centre of mass.
+Prefixes use unwrapped lithium positions after subtracting the whole-system center of mass.
 The end-point estimator uses only the initial and final frames; the origin-averaged estimator
 is $\Dapp(T/2)$. The linear estimate is one sixth of the MSD slope fitted over $0.2T$ to
 $0.5T$. A power law $\msd=A\tau^{\beta}$ fitted over $0.1T$ to $0.5T$ is extrapolated to
@@ -571,7 +627,7 @@ starting from a new, equilibrated structure.
         is exactly normal, gives practically the same recall while the runs keep their
         mobility-dependent noise (see below), so the approximation does not drive the results.
   \item \emph{First round.} One run for every candidate.
-  \item \emph{Batches.} While budget remains: take the cut-off $c_k$ as the $k$-th largest
+  \item \emph{Batches.} While budget remains: take the cutoff $c_k$ as the $k$-th largest
         posterior mean, compute $p_i=\Phi[(m_i-c_k)/s_i]$ from the posterior mean $m_i$ and standard
         deviation $s_i$, and give one more run to the \alBatchPct\% of candidates with the largest
         $p_i(1-p_i)$.
@@ -618,10 +674,24 @@ Top 10\% & \alEqTopTenUnifTwo{} ($\times$\alSavingTopTenUnifTwo) & \alEqTopTenUn
 
 The saving for the top 10\% against four uniform replicates is $\times$\alSavingTopTenUnifFourEmpEnd{}
 when the system values follow the empirical shape of the original screening labels instead of a normal
-distribution, and $\times$\alSavingTopTenUnifFourNormAvg{} with the origin-averaged label. Using
-the mobility-dependent noise in the allocation does not help: the recall of the top 10\% with
-four runs per candidate is \alBoundTopTenBFour\% with it and \alBoundHomoTopTenBFour\% with a
-constant noise.
+distribution, and $\times$\alSavingTopTenUnifFourNormAvg{} with the origin-averaged label. With four runs per candidate, recall of the
+top 10\% is \alBoundTopTenBFour\% using mobility-dependent noise in the allocation
+and \alBoundHomoTopTenBFour\% using constant noise for planning alone.
+
+\paragraph{Additional sensitivity analyses.}
+We varied the noise model for both generation and planning, using \alReps{} campaigns
+per setting, the same batch size and the same end-point target. For each scenario we
+recomputed the recall of four uniform runs and interpolated the boundary policy's mean
+recall over budgets of 1, 1.25, 1.5, 2, 2.5 and 3 runs. With constant noise at the
+platform estimate, matching the top 10\% and top 1\% recalls
+(\alFlatRecallTen\% and \alFlatRecallOne\%) required \alFlatEqTen{} and \alFlatEqOne{}
+runs per candidate, respectively. Using the \ownN{} new pairs instead, we recalibrated
+the noise scale, the slower and faster halves and reliability (\ownEndOwnRel), retaining
+the original screening population for total variance. Matching the corresponding recalls
+(\alOwnRecallTen\% and \alOwnRecallOne\%) required \alOwnEqTen{} and \alOwnEqOne{}
+runs. Both comparisons are conditional simulations. The SCAYLE systems supplied the
+noise calibration and were not assigned to competing policies.
+
 Successive halving with restarted rounds performs similarly to boundary-focused allocation. With
 the end-point label and 1.25 runs per candidate it recovers \alHalvingTopOneBOneQuarterEnd\% of the top 1\%,
 against \alBoundTopOneBOneQuarterEnd\%; with the origin-averaged label and four runs per candidate it recovers
@@ -676,7 +746,7 @@ Boundary $-$ random (95\% CI, points) & $\valAlDiffLoTen$ to $+\valAlDiffHiTen$ 
 \end{tabular}
 \end{table}
 
-The long runs share the structure of the first run, which can favour it relative to a second
+The long runs share the structure of the first run, which can favor it relative to a second
 initialization. The direction and size of the effect on policy comparisons are not established;
 it does not explain the top-20\% result by itself. Calibration predicts a second noisy label,
 not latent top-set membership. The campaign also fits noise to its own pairs and is exploratory.
