@@ -1,12 +1,12 @@
 % Generado por figura_transferencia.py. No editar a mano.
-\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
- & & & \multicolumn{2}{c}{MD} & \multicolumn{2}{c}{Full} & \multicolumn{2}{c}{Size matched} & \multicolumn{2}{c}{Excluded} \\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
-Linkage & Test & Train & $\rho$ & MAE & $\rho$ & MAE & $\rho$ & MAE & $\rho$ & MAE \\
+ & & & \multicolumn{5}{c}{Pearson $\rho$ with the two-run mean} & \\
+\cmidrule(lr){4-8}
+Linkage & Test & Train & MD & Full & Size & Label & Excl. & Excl.\ $-$ size (95\% CI) \\
 \midrule
-Carbonate & 93 & 2,236 & 0.64 & 0.278 & 0.82 & 0.183 & 0.79 & 0.195 & 0.67 & 0.233 \\
-Urethane & 31 & 4,485 & 0.61 & 0.343 & 0.64 & 0.201 & 0.64 & 0.206 & 0.68 & 0.195 \\
-Urea & 26 & 4,985 & 0.35 & 0.310 & 0.50 & 0.268 & 0.53 & 0.267 & 0.71 & 0.259 \\
+Carbonate & 93 & 2,236 & 0.64 & 0.82 & 0.79 & 0.79 & 0.67 & $-0.12$ ($-0.20$, $-0.05$) \\
+Urethane & 31 & 4,485 & 0.61 & 0.64 & 0.64 & 0.63 & 0.68 & $0.04$ ($-0.03$, $0.15$) \\
+Urea & 26 & 4,985 & 0.35 & 0.50 & 0.53 & 0.52 & 0.71 & $0.18$ ($0.06$, $0.36$) \\
 \bottomrule
 \end{tabular}

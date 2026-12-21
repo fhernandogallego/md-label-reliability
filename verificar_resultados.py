@@ -316,3 +316,56 @@ for name, val, dec in (("FullR", MR["holdout_pearson"], 3), ("SingleR", sim, 3),
                        ("MatchedGain", tra["extremos"]["rf"]["control_menos_md"]["r"]["valor"], 2)):
     assert f"\\newcommand{{\\tr{name}}}{{{val:.{dec}f}}}" in tex_tr
 print("Monómeros, huellas y cifras de transferencia del texto verificados.")
+
+# v1.0.22: correlación dentro de clase, calibración sin la clase de prueba, controles de
+# etiquetas y niveles por clase, recalculados de forma independiente desde las predicciones.
+cls_tr = tp.enlace.to_numpy()[ix_tr]
+ref_tr = tp.extremos_ref.to_numpy()[ix_tr]
+def dentro_v(col):
+    x = tp["extremos_" + col].to_numpy()[ix_tr].copy()
+    y = ref_tr.copy()
+    for g in ("carbonato", "uretano", "urea"):
+        m = cls_tr == g
+        x = x - m * (np.where(m, x, 0).sum(1, keepdims=True) / m.sum(1, keepdims=True))
+        y = y - m * (np.where(m, y, 0).sum(1, keepdims=True) / m.sum(1, keepdims=True))
+    return correlacion(x, y)
+def contrasta_uno(res, serie):
+    np.testing.assert_allclose([res["valor"], *res["ic"]],
+        [serie[0], *np.percentile(serie[1:], [2.5, 97.5])], atol=1e-12, rtol=0)
+rfj = tra["extremos"]["rf"]
+d_md = dentro_v("md")
+d_f = dentro_v("rf_fuera")
+d_c = np.mean([dentro_v(f"rf_control{j}") for j in range(1, 6)], axis=0)
+d_e = np.mean([dentro_v(f"rf_etiqueta{j}") for j in range(1, 6)], axis=0)
+contrasta_uno(rfj["fuera"]["r_dentro"], d_f)
+contrasta_uno(rfj["fuera_menos_control"]["r_dentro"], d_f - d_c)
+contrasta_uno(rfj["fuera_menos_etiqueta"]["r_dentro"], d_f - d_e)
+contrasta_uno(rfj["fuera_menos_md"]["r_dentro"], d_f - d_md)
+originales = rep.loc[~rep.carpeta.str.contains("new_config"), :].set_index("sistema")
+replicas_cal = rep.loc[rep.carpeta.str.contains("new_config"), :].set_index("sistema")
+clase_par = clase.loc[originales.index]
+for med in ("extremos", "medio"):
+    for g in ("carbonato", "uretano", "urea"):
+        sel = clase_par.index[clase_par != g]
+        xc = np.log(originales.loc[sel, "D_" + med]); yc = np.log(replicas_cal.loc[sel, "D_" + med])
+        b1 = xc.cov(yc) / xc.var(); b0 = yc.mean() - b1 * xc.mean()
+        fila = tp.enlace == g
+        np.testing.assert_allclose(tp.loc[fila, med + "_calsin"], b1 * tp.loc[fila, med + "_md"] + b0)
+assert tra["calibracion"]["n_por_enlace"] == {g: int((clase_par == g).sum()) for g in ("carbonato", "uretano", "urea")}
+for g, sub in tp.groupby("enlace"):
+    niv = tra["por_enlace"][g]["nivel"]
+    np.testing.assert_allclose(niv["rf_fuera"], (sub.extremos_rf_fuera - sub.extremos_ref).mean())
+    np.testing.assert_allclose(niv["rf_etiqueta"], np.mean([(sub[f"extremos_rf_etiqueta{j}"] - sub.extremos_ref).mean()
+                                                             for j in range(1, 6)]))
+assert len(rfj["fuera_semillas"]["r"]) == 5
+np.testing.assert_allclose(rfj["fuera_semillas"]["r"][0], rfj["fuera"]["r"]["valor"])
+for k, col in enumerate(["rf_fuera"] + [f"rf_fuera_s{i}" for i in range(2, 6)]):
+    np.testing.assert_allclose(rfj["fuera_semillas"]["r"][k], tp["extremos_" + col].corr(tp.extremos_ref))
+tex_tr = Path("paper/numeros_transferencia.tex").read_text()
+for prefix, v in (("SizeDiffWithin", rfj["fuera_menos_control"]["r_dentro"]),
+                  ("LabelDiffCorr", rfj["fuera_menos_etiqueta"]["r"]),
+                  ("ExclCalsinMae", rfj["fuera_menos_calsin"]["mae"])):
+    dec = 3 if "Mae" in prefix else 2
+    for suffix, value in zip(("", "Lo", "Hi"), [v["valor"], *v["ic"]]):
+        assert f"\\newcommand{{\\tr{prefix}{suffix}}}{{{value:.{dec}f}}}" in tex_tr, prefix
+print("Correlación dentro de clase, calibración sin la clase, controles de etiquetas y semillas verificados.")

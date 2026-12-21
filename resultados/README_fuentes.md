@@ -120,3 +120,12 @@ heteroatoms. The nine descriptors count groups over the entire unit.
 `asignacion_control.json` contains two additional calibration checks. One uses constant noise in
 generation and planning. The second uses SCAYLE noise, reliability and slow/fast subgroup estimates.
 Each scenario computes a new four-run uniform reference before interpolating the boundary budget.
+
+`transferencia.py` writes `transferencia_predicciones.csv` and `transferencia.json`. From v1.0.22 on,
+the predictions also include label-matched controls (`*_etiqueta1` to `*_etiqueta5`: the size and
+the end-point decile histogram of each linkage exclusion, drawn from all classes), four further
+seeds of the excluded forests (`extremos_rf_fuera_s2` to `_s5`), a Tanimoto 10-nearest-neighbor
+regressor (`*_knn_*`) and a calibration of the original run refitted without the historical pairs
+of the test linkage (`*_calsin`). The JSON adds the pooled within-class correlation (`r_dentro`),
+class-stratified intervals, mean level offsets per class (`nivel`) and the training-label ranges
+of each exclusion (`rango`).

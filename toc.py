@@ -16,8 +16,8 @@ fig.text(.5, .803, f"{n} polymers   |   Mean Li⁺ ln D from two new runs as ref
          ha="center", fontsize=6.55, color=gris)
 ax = fig.add_axes([.384, .25, .472, .485])
 ax.axvline(0, color=gris, ls="--", lw=.85)
-for j, (k, label, c) in enumerate([("base","All linkages",azul), ("control","Size matched",azul),
-                                  ("fuera","Linkage held out",naranja)]):
+for j, (k, label, c) in enumerate([("base","Full training set",azul), ("control","Size matched",azul),
+                                  ("fuera","Linkage excluded",naranja)]):
     m = rf[k + "_menos_md"]["r"]
     v, (lo, hi) = m["valor"], m["ic"]
     ax.errorbar(v, 2-j, xerr=[[v-lo], [hi-v]], marker="o", color=c, ms=4.8, elinewidth=1.4,

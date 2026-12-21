@@ -1,7 +1,7 @@
 """Pruebas de exclusión por enlace y de contrastes pareados."""
 import unittest
 import numpy as np
-from transferencia import TIPOS, medidas, particiones
+from transferencia import TIPOS, N_BINS, medidas, particiones, particiones_etiqueta, r_dentro
 
 
 class Transferencia(unittest.TestCase):
@@ -31,3 +31,24 @@ class Transferencia(unittest.TestCase):
         r, mae = medidas(x, ref)
         np.testing.assert_allclose(r, [1., 1.])
         np.testing.assert_allclose(mae, [2., 4./3.])
+
+    def test_control_de_etiquetas(self):
+        rng = np.random.default_rng(0)
+        clase = np.repeat(TIPOS, [300, 200, 100])
+        y = rng.normal(size=len(clase)) + (clase == "carbonato")
+        test = np.arange(len(clase)) % 5 == 0
+        cortes = np.quantile(y[~test], np.linspace(0, 1, N_BINS + 1)[1:-1])
+        b = np.searchsorted(cortes, y, side="right")
+        for plan, tipo, tr, te in particiones_etiqueta(clase, test, y):
+            fuera = ~test & (clase != tipo)
+            self.assertFalse((tr & test).any())
+            np.testing.assert_array_equal(np.bincount(b[tr], minlength=N_BINS),
+                                          np.bincount(b[fuera], minlength=N_BINS))
+            np.testing.assert_array_equal(te, test & (clase == tipo))
+
+    def test_correlacion_dentro_de_clase(self):
+        cls = np.array(["carbonato"]*3 + ["uretano"]*3 + ["urea"]*3)
+        ref = np.array([0., 1., 2., 5., 6., 7., -3., -2., -1.])
+        x = ref + np.repeat([10., -10., 0.], 3)   # Solo cambia el nivel de cada clase.
+        self.assertAlmostEqual(float(r_dentro(x, ref, cls)), 1.)
+        self.assertLess(np.corrcoef(x, ref)[0, 1], .5)

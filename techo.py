@@ -20,7 +20,7 @@ los 92 sistemas que tienen las dos cosas con un bootstrap conjunto por sistema, 
 (originales 20200623, réplicas 20200824, largas 20200714): desplazamiento medio y dispersión de cada tanda.
 Representatividad: las réplicas son la tanda rand_100 (muestra aleatoria); KS y Levene de los replicados y de los
 sistemas con larga frente al resto del cribado.
-Uso: python techo.py → resultados/techo.json, paper/tabla_techo.tex, paper/numeros_techo.tex
+Uso: python techo.py → resultados/techo.json, paper/tabla_techo.tex, paper/tabla_techo_recall.tex, paper/numeros_techo.tex
 """
 from comun import originales_cribado
 import glob, json
@@ -171,18 +171,30 @@ json.dump(R, open("resultados/techo.json", "w"), indent=1)
 
 f2 = lambda v: f"{v:.2f}"
 NOM = {"D_extremos": "End-point", "D_medio": "Origin-averaged"}
-with open("paper/tabla_techo.tex", "w") as fh:
-    fh.write("% Generado por techo.py. No editar a mano.\n\\begin{tabular}{lrrrrrr}\n\\toprule\n"
-             " & & & & \\multicolumn{3}{c}{Recall of the true top} \\\\\n\\cmidrule(lr){5-7}\n"
-             "Label & Runs & Reliability & Ceiling & 5\\% & 10\\% & 20\\% \\\\\n\\midrule\n")
-    for col in ("D_extremos", "D_medio"):
-        e = R[col]
-        for j, n in enumerate(REPLICAS):
-            r = e["fiabilidad"] if n == 1 else e[f"fiabilidad_{n}rep"]
-            rec = " & ".join(f"{100 * e['recall'][f'{n}rep_top{t}']['punto']:.0f}\\%" for t in (5, 10, 20))
-            fh.write(f"{NOM[col] if j == 0 else ''} & {n} & {f2(r)} & {f2(np.sqrt(r))} & {rec} \\\\\n")
-        if col == "D_extremos": fh.write("\\addlinespace\n")
-    fh.write("\\bottomrule\n\\end{tabular}\n")
+def tabla_techo(ruta, con_recall):
+    """Tabla 1 del artículo (fiabilidad y techo) y versión completa con recall para el SI."""
+    cols = "lrrrrrr" if con_recall else "lrrr"
+    with open(ruta, "w") as fh:
+        fh.write(f"% Generado por techo.py. No editar a mano.\n\\begin{{tabular}}{{{cols}}}\n\\toprule\n")
+        if con_recall:
+            fh.write(" & & & & \\multicolumn{3}{c}{Recall of the true top} \\\\\n\\cmidrule(lr){5-7}\n"
+                     "Label & Runs & Reliability & Ceiling & 5\\% & 10\\% & 20\\% \\\\\n\\midrule\n")
+        else:
+            fh.write("Label & Runs & Reliability & Ceiling \\\\\n\\midrule\n")
+        for col in ("D_extremos", "D_medio"):
+            e = R[col]
+            for j, n in enumerate(REPLICAS):
+                r = e["fiabilidad"] if n == 1 else e[f"fiabilidad_{n}rep"]
+                fila = f"{NOM[col] if j == 0 else ''} & {n} & {f2(r)} & {f2(np.sqrt(r))}"
+                if con_recall:
+                    fila += " & " + " & ".join(f"{100 * e['recall'][f'{n}rep_top{t}']['punto']:.0f}\\%" for t in (5, 10, 20))
+                fh.write(fila + " \\\\\n")
+            if col == "D_extremos": fh.write("\\addlinespace\n")
+        fh.write("\\bottomrule\n\\end{tabular}\n")
+
+
+tabla_techo("paper/tabla_techo.tex", con_recall=False)
+tabla_techo("paper/tabla_techo_recall.tex", con_recall=True)
 
 M = {"techoNRep": str(R["n_replicados"]), "techoNPairsScreen": str(R["n_pares_cribado"])}
 for col, nom in (("D_extremos", "End"), ("D_medio", "Avg")):

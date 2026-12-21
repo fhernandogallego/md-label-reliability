@@ -500,16 +500,36 @@ using the marked carbonyl classification in \cref{si:sec:chemistry}.
 A monomer may contain other carbonyls. This split excludes a particular linkage at
 the connectors and does not eliminate every occurrence of the corresponding motif.
 We pooled one prediction per test system before computing each metric.
-Differences in calibration between the three fits can affect pooled correlation.
-We therefore also report descriptive correlations within each class
-(\cref{si:tab:bylink}).
+Differences in level between the three fits can lower the pooled correlation without
+any change in ranking within a class. We therefore also report the pooled within-class
+correlation $\rho_{\rm w}$, the Pearson correlation after subtracting each class mean from
+both the predictions and the reference, the correlations within each class
+(\cref{si:tab:bylink}) and the mean level offset of each class (\cref{si:tab:levels}).
+Within-class intervals resample the systems of that class.
 
 For the size control, we drew a subset without replacement from the full training set
 for each test class, matching the corresponding exclusion size (\cref{si:tab:bylink}).
 We repeated the three draws \trDraws{} times with a fixed random seed and used
-identical subsets for both algorithms. For each draw we calculated the metrics
+identical subsets for all algorithms. For each draw we calculated the metrics
 on all \ownN{} systems and then averaged the metrics across draws. The forest's
 end-point correlation ranged from \trControlMin{} to \trControlMax{} across draws.
+
+The label-matched control keeps the size of each exclusion and, in addition, its
+distribution of training labels. We divided the full training set into deciles of
+end-point $\ln D$ and drew, from all classes and without replacement, as many systems
+per decile as the exclusion has. This control still contains the test linkage. Its
+\trDraws{} draws per class use a separate fixed seed. Excluding carbonates removes much of
+the fast end of the training distribution: the median training $D$ falls from
+\trMedTrainFull{} to \trCarbonateMedTrainExcl{}~\AA$^2$/ns, and \trCarbonateAboveNinetyExcl\%
+of the carbonate test labels exceed the 90th percentile of the remaining training labels,
+against \trCarbonateAboveNinetyFull\% for the full training set. Urea test polymers lie
+instead at the slow end (median $D$ \trUreaMedTest{} against \trUreaMedTrainExcl~\AA$^2$/ns
+in their training set).
+
+To gauge the variability from refitting alone, we refit the three excluded forests
+with \trSeeds{} random seeds, keeping the training sets. The pooled correlation ranged
+from \trSeedMin{} to \trSeedMax{} and its difference from $A$ from $\trSeedDiffMin$ to
+$\trSeedDiffMax$.
 Bootstrap resampling uses the same systems across draws, algorithms and splits.
 The intervals quantify test-sample uncertainty conditional on these fits and are
 unadjusted for the exploratory comparisons.
@@ -519,20 +539,29 @@ Ridge regression uses the same unscaled fingerprint counts, an intercept and
 an untuned penalty of 1 in the sum-of-squares objective. To check how much of
 the MAE improvement could be obtained by shrinking a noisy run alone, we regress
 the platform replica on the original by ordinary least squares in the \nRep{}
-historical pairs, disjoint from the test set. In units of \AA$^2$/ns before taking
-logs, the fitted end-point predictor is $\trSlope A \trIntercept$. It has the same
-Pearson correlation as $A$ because its slope is positive. Calibration has access
-to historical pairs from all three linkage classes and is held fixed across splits.
-For the origin-averaged check we refit both algorithms and the calibration using
+historical pairs, disjoint from the test set. With $D$ in \AA$^2$/ns and $A$ the
+original $\ln D$, the calibrated end-point prediction of $\ln D$ is $\trSlope A \trIntercept$. It has the same
+Pearson correlation as $A$ because its slope is positive. The main calibration uses
+historical pairs from all three linkage classes (\trCarbonateCalPairs{} carbonate,
+\trUrethaneCalPairs{} urethane and \trUreaCalPairs{} urea). For the linkage exclusion we also
+refit it without the pairs of the test linkage, so that neither the model nor the
+calibrated run has seen that class. The $k$-nearest-neighbor regressor averages the
+labels of the ten training monomers with the highest Tanimoto similarity of binary
+Morgan fingerprints (radius 2, 2048 bits), without tuning.
+For the origin-averaged check we refit the three algorithms and both calibrations using
 $\ln D_{\rm app}(T/2)$ and recompute the reference from that estimator.
 
 \begin{table}[!htbp]
 \centering
 \caption{Prediction against the two-run mean on \ownN{} jointly held-out systems.
-Differences are model minus raw MD, computed before rounding. Correlations are Pearson coefficients and
-MAE is in natural-log units. RF denotes the random forest. Full uses \mlHoldTrain{}
-training systems. Excluded omits the test linkage. Size matched averages metrics
-from random subsets.}
+Differences are model minus raw MD, computed before rounding. Correlations are Pearson
+coefficients; $\rho_{\rm w}$ is the pooled within-class correlation. MAE is in natural-log
+units. RF denotes the random forest and $k$NN the Tanimoto nearest-neighbor regressor.
+Full uses \mlHoldTrain{} training systems. Excluded omits the test linkage. Size matched
+and label matched average metrics from random subsets with the size, and also the label
+distribution, of each exclusion. The calibration with the class held out omits the
+historical pairs of the test linkage; pooling its three class-specific fits changes the
+correlation as well as the MAE.}
 \label{si:tab:transfer}
 \smallskip
 {\small\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{4pt}\input{tabla_transferencia}}
@@ -540,13 +569,23 @@ from random subsets.}
 
 \begin{table}[!htbp]
 \centering
-\caption{End-point performance within each linkage class. Test gives the number
-of test polymers and Train gives the number of training polymers for the excluded
-and size-matched fits. The three pairs of columns after MD refer to the forest.
-Small groups make the within-class estimates uncertain.}
+\caption{End-point correlation within each linkage class. Test gives the number
+of test polymers and Train the number of training polymers for the excluded and matched
+fits. The columns after MD refer to the forest. The interval resamples the test
+systems of each class. Small groups make the within-class estimates uncertain.}
 \label{si:tab:bylink}
 \smallskip
 {\small\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{4pt}\input{tabla_por_enlace}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Mean level offset, prediction minus two-run reference, in end-point $\ln D$ for the
+test polymers of each linkage class. Positive values overpredict mobility. Matched
+columns average the \trDraws{} draws.}
+\label{si:tab:levels}
+\smallskip
+{\small\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{5pt}\input{tabla_niveles}}
 \end{table}
 
 \section{End-point estimator}\label{si:sec:endpoint}
@@ -700,13 +739,46 @@ restarts from $4k$ until the budget is exhausted. Two-stage re-screening fixes i
 after the first run and spreads the remaining budget evenly within it. Equivalent budgets
 are linearly interpolated from the nondecreasing envelope of Monte Carlo mean recall.
 
+\paragraph{Main results.}
+\Cref{si:fig:allocation} shows the recall curves summarized in the main text.
+Sequential allocation requires \alRoundsTopTen{} additional simulation rounds
+for the top decile and \alRoundsTopOne{} for the top 1\%. A single additional
+round on the leading $4k$ candidates saves a factor of \alTwoStageFourkSavingTopTen{}
+for the top decile. For the top 1\%, this shortlist fails to match four uniform
+runs within the tested budget, while an $8k$ shortlist succeeds. Queuing costs may
+favor the simpler policy. In a joint Gaussian sensitivity analysis with the long-run
+reference as target, boundary allocation matches four uniform runs with
+\olEstTopTenEq{} runs for the top decile (\cref{si:tab:long-target}).
+\Cref{si:tab:ceiling-recall} gives the recall implied by the platform-based
+reliabilities under Gaussian system values and noise.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_allocation.pdf}
+\caption{Recall of the true top set as a function of the mean number of \SI{5}{\nano\second} runs
+per candidate, for four ways of allocating the budget (\alReps{} simulated campaigns of \alN{}
+candidates with the measured noise; each run starts from a new, equilibrated structure). The
+true top set is the top $k$ by the expected \SI{5}{\nano\second} label of each system, not by its
+long-time diffusivity. The two-stage shortlist is fixed at $4k$. Bands show 95\% Monte Carlo
+intervals conditional on the calibrated model; markers show the mean budget with which
+boundary-focused allocation reaches the recall of four uniform replicates.}\label{si:fig:allocation}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Reliability of the mean of $n$ runs, model-implied population correlation ceiling and
+Gaussian-model recall of the highest expected short-run labels, calibrated on the \nRep{}
+platform pairs in the screening population. Origin-averaged labels use lag $T/2$.}\label{si:tab:ceiling-recall}
+{\footnotesize\input{tabla_techo_recall}}
+\end{table}
+
 \begin{table}[!htbp]
 \centering
 \caption{Recall of the true top set for each allocation and mean budget (end-point label,
 Gaussian system values, \alReps{} simulated campaigns of \alN{} candidates); the values plotted
-in the allocation figure of the main text. Each run starts from a new, equilibrated structure.
+in \cref{si:fig:allocation}. Each run starts from a new, equilibrated structure.
 With one run per candidate the recall of the top 10\% is \alUnifTopTenBOne\%, not the
-\techoEndRecallOneTopTen\% of the noise-ceiling table, because here the noise depends on mobility.}
+\techoEndRecallOneTopTen\% of \cref{si:tab:ceiling-recall}, because here the noise depends on mobility.}
 \label{si:tab:allocation}
 \input{tabla_asignacion}
 \end{table}

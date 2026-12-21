@@ -41,18 +41,23 @@ measurement reliability, replicate allocation, high-throughput screening}
 \textbf{Working revision: per-trajectory conductivity input pending; conductivity results are excluded.}\par
 \fi
 Can a model trained on single molecular dynamics (MD) runs predict a replicated lithium
-diffusivity label better than one simulation of the test polymer?
+diffusivity label better than one simulation of the test polymer? Earlier work inferred
+simulation error from differences between two runs; we instead reserved two new runs per
+test polymer as a common reference for the model and the original run.
 We combined HTP-MD with \ownTotalRuns{} new simulations of polymer electrolytes and
 estimated a single-run reliability of \ownEndCombRel{} (95\% CI \ownEndCombRelLo{} to
 \ownEndCombRelHi) for \SI{5}{\nano\second} end-point log diffusivity from \ownCombN{} pairs.
 On \ownN{} randomly selected polymers held out together, a fingerprint random forest
 correlated more strongly than one MD run with the mean of two additional runs
-(\trFullR{} versus \trSingleR{}, paired difference \mlHoldDelta{},
+(\trFullRTwo{} versus \trSingleRTwo, paired difference \mlHoldDelta{},
 95\% CI \mlHoldDeltaLo{} to \mlHoldDeltaHi).
-In an exploratory test, the advantage fell to \trExclDiffCorr{} (95\% CI
-$\trExclDiffCorrLo$ to \trExclDiffCorrHi) after excluding the test polymer's linkage
-class (carbonate, urethane or urea), compared with \trMatchedGain{} after removing
-the same number of training polymers at random.
+In an exploratory test, excluding the test polymer's linkage class (carbonate, urethane
+or urea) reduced the advantage to \trExclDiffCorr{} (95\% CI $\trExclDiffCorrLo$ to
+\trExclDiffCorrHi), against \trMatchedGain{} after removing the same number of training
+polymers at random. The loss was concentrated in carbonate-linked polymers and persisted
+when the training-label distribution was matched. The benchmark targets a short-run
+label: on \mlLongLitN{} literature polymers, one run ranked a \SI{50}{\nano\second}
+reference better than the model (Spearman \mlLongLitShort{} versus \mlLongLitModel).
 \end{abstract}
 
 
@@ -89,7 +94,7 @@ obscured by random splits~\cite{Wu2018MoleculeNet}. We hold the test polymers an
 their simulations fixed while changing which repeat-unit linkages appear in training.
 For example, how well can a model trained on urethane- and urea-linked polymers
 predict carbonate-linked polymers? We compare this exclusion with removing the same
-number of training examples at random.
+number of training examples at random, with or without matching their labels.
 
 Replicate variability limits prediction metrics, as recognized in studies of noisy
 labels~\cite{Frenay2014LabelNoise}, experimental reference
@@ -239,9 +244,11 @@ population alone.
 For each of our \ownN{} test polymers, $A$ denotes the original label and $B,C$
 the two labels from re-equilibrated structures. We compare Pearson correlations of
 the model and of $A$ with $(B+C)/2$. The reference is noisy and the three runs share
-the starting polymer chains. The paired comparison measures performance against
-that reference directly. Interpreting it in terms of expected labels additionally
-requires comparable initialization protocols and uncorrelated run errors.
+the starting polymer chains. Any structural memory of those chains is common to $A$
+and the reference but cannot be predicted from the monomer, so it favors the
+simulation. The paired comparison measures performance against that reference
+directly. Interpreting it in terms of expected labels additionally requires
+comparable initialization protocols and uncorrelated run errors.
 
 To study training coverage, we subsequently excluded all \ownN{} test systems together.
 We fit one forest to the other \mlHoldTrain{} systems and compared its correlation and
@@ -249,10 +256,18 @@ mean absolute error (MAE) with those of $A$. We then refit a separate model for 
 linkage class, excluding all training systems with that linkage. We pool the resulting
 predictions over the original test set. Size-matched controls replace each restricted
 training set with an equally large random subset of the \mlHoldTrain{} systems.
-We also tested ridge regression, origin-averaged labels and an affine calibration
-of $A$ fitted to the \nRep{} disjoint platform pairs (\cref{si:sec:ml}).
-These checks are exploratory. Each bootstrap sample keeps a system's predictions and
-runs together. Intervals condition on the fitted models, calibration and training subsets.
+Label-matched controls also reproduce, decile by decile, the distribution of training
+labels left by each exclusion, so that a loss relative to them cannot come from a
+narrower range of training mobilities alone. Because three separately trained models
+are pooled, we also report the pooled within-class correlation, computed after
+subtracting each class mean from predictions and reference, and the mean level offset
+of each class. We refit the excluded forests with \trSeeds{} random seeds, and compared
+ridge regression and a $k$-nearest-neighbor regressor on Tanimoto similarity
+($k=10$, untuned), origin-averaged labels and an affine calibration of $A$ fitted to
+the \nRep{} disjoint platform pairs, also refitted without the pairs of the test
+linkage (\cref{si:sec:ml}). These checks are exploratory. Each bootstrap sample keeps
+a system's predictions and runs together. Intervals condition on the fitted models,
+calibration and training subsets.
 
 \subsection{Selection from paired runs}\label{sec:selection-method}
 For the \nPairs{} pairs we compare the end-point label of the \SI{5}{\nano\second} run with the
@@ -263,57 +278,57 @@ to the short run, against the recall $k/n$ of a random choice. Because the two r
 initial structure, this comparison does not sample independent initial structures and can overstate agreement.
 
 \subsection{Adaptive allocation of replicates}\label{sec:allocation-method}
-We simulate campaigns of $N=\alN$ candidates, targeting the top $k$ by expected
-\SI{5}{\nano\second} label with a mean budget of $b$ runs per candidate. System values are
-Gaussian, with $\sigma_{\mathrm{sys}}^2=r\sigma_{\mathrm{run}}^2/(1-r)$; independent run noise
-is Gaussian with a mobility-dependent standard deviation calibrated to the slower and faster
-halves of the replicated systems. Every replicate starts from a new structure. One cost unit
-includes both the \SI{5}{\nano\second} equilibration and \SI{5}{\nano\second} production of
-the HTP-MD protocol. A normal prior and plug-in Gaussian posterior, evaluating noise at the
-observed candidate mean, provide candidate means and uncertainties.
-
-Four policies share this model and final selection by posterior mean. \emph{Uniform}
-replicates every candidate equally. \emph{Successive halving}~\cite{Jamieson2016SuccessiveHalving}
-repeats rounds on the best $4k$, $2k$ and $k$ candidates. \emph{Boundary-focused} allocation,
-in the spirit of computing-budget allocation for ranking and selection~\cite{Kim2006SelectingBest,Chen2000OCBA,Chen2008OCBAm}
-and of top-$k$ identification in stochastic multi-armed bandits~\cite{Kalyanakrishnan2012PAC},
-starts with one run per candidate and assigns batches of \alBatchPct\% of $N$ additional runs
-to the largest $p(1-p)$, where $p$ is the posterior probability of exceeding the current
-$k$-th posterior mean. \emph{Two-stage re-screening} spreads the remaining budget uniformly
-over a shortlist fixed after the first run; we report a prespecified $4k$ shortlist and,
-separately, the best of $2k$, $4k$ and $8k$ in hindsight.
-
-We average recall over \alReps{} simulated campaigns and interpolate the
-nondecreasing curves to estimate equivalent budgets. We vary the assumed
-distributions, noise estimates and estimators (\cref{si:sec:alloc}). Two further
-checks address the target. On the \valAlNCamp{} systems with replicas and long runs,
-we compare boundary and random placement of \valAlExtra{} additional runs using a
-system bootstrap that refits noise and reruns the policy (\cref{si:sec:val-alloc}).
-We also simulate selection against a long-run reference under a joint Gaussian
-model calibrated to these systems (\cref{si:sec:long-target}).
+We simulate campaigns of $N=\alN$ candidates that target the top $k$ by expected
+\SI{5}{\nano\second} label, with Gaussian system values and Gaussian run noise whose
+standard deviation depends on mobility as in the replicated systems. Every replicate
+starts from a new structure, and one cost unit includes the \SI{5}{\nano\second}
+equilibration and the \SI{5}{\nano\second} production of the HTP-MD protocol.
+Four policies share a plug-in Gaussian posterior and final selection by posterior mean:
+uniform replication, successive halving~\cite{Jamieson2016SuccessiveHalving},
+boundary-focused allocation in the spirit of computing-budget allocation for ranking
+and selection~\cite{Kim2006SelectingBest,Chen2000OCBA,Chen2008OCBAm} and of top-$k$
+identification in multi-armed bandits~\cite{Kalyanakrishnan2012PAC}, and two-stage
+re-screening of a shortlist fixed after the first run. We average recall over
+\alReps{} simulated campaigns (algorithm and robustness in \cref{si:sec:alloc}).
+On the \valAlNCamp{} systems with replicas and long runs, we also compare boundary and
+random placement of \valAlExtra{} additional runs with a system bootstrap that refits
+noise and reruns the policy (\cref{si:sec:val-alloc}), and we simulate a long-run
+target (\cref{si:sec:long-target}).
 
 % =============================================================================
 \section{Results and Discussion}\label{sec:results}
 % =============================================================================
 \subsection{When does a model outperform a single simulation?}\label{sec:res-transfer}
-Across \ownN{} polymers, out-of-fold predictions from the random forest correlated
-more strongly with the two-run mean than the original run did (\mlOwnMeanTwo{}
-versus \mlOwnSimMeanTwo{}, paired difference \mlOwnModelMinusSim{}, 95\% interval
-\mlOwnModelMinusSimLo{} to \mlOwnModelMinusSimHi). Holding out all \ownN{} polymers
-together gave a similar correlation of \mlHoldPearson{}. We use this joint holdout
-to ask how the result changes when the test linkage is absent from training.
+On the \ownN{} test polymers, a random forest fitted to the other \mlHoldTrain{} systems
+correlated more strongly with the two-run mean than the original run did (\trFullRTwo{}
+versus \trSingleRTwo, paired difference \mlHoldDelta{}, 95\% interval \mlHoldDeltaLo{} to
+\mlHoldDeltaHi; \cref{fig:transfer}a). Out-of-fold predictions give the same picture
+(\mlOwnMeanTwo; \cref{tab:ml}). Because the three runs share the starting polymer chains,
+any memory of those chains favors the run, so in this respect the advantage is
+conservative. The agreement between the run and the reference matches the measurement
+model calibrated on the same pairs (\cref{si:sec:own}), a check that cannot detect such
+shared memory. These comparisons evaluate a protocol rather than rank algorithms: the
+fingerprint models are deliberately simple, and any predictor can be scored against the
+released references and training splits.
 
 With each linkage class withheld in turn, the pooled correlation fell to
-\trExclCorr{} (\cref{fig:transfer}a). The advantage over one run was then
-\trExclDiffCorr{} ($\trExclDiffCorrLo$ to \trExclDiffCorrHi). Training on equally
-many randomly selected systems gave a mean correlation of \trMatchedCorr{}.
-The paired difference between linkage exclusion and these size-matched controls
-was $\trSizeDiffCorr$ ($\trSizeDiffCorrLo$ to $\trSizeDiffCorrHi$).
-The drop was concentrated in the \trCarbonateN{} carbonate-linked polymers,
-where the within-class correlation went from \trCarbonateControl{} in the controls
-to \trCarbonateFuera{} after exclusion. The smaller urethane and urea groups showed
-no such drop in their point estimates (\cref{si:tab:bylink}). These results describe
-the three linkage classes in this library.
+\trExclCorr{} and the advantage over one run to \trExclDiffCorr{}
+($\trExclDiffCorrLo$ to \trExclDiffCorrHi). Refitting the excluded forests with
+\trSeeds{} random seeds gave advantages of \trSeedDiffMin{} to \trSeedDiffMax.
+Training on equally many randomly selected systems gave a mean correlation of
+\trMatchedCorr. The paired difference between exclusion and these size-matched
+controls was $\trSizeDiffCorr$ ($\trSizeDiffCorrLo$ to $\trSizeDiffCorrHi$), and
+$\trLabelDiffCorr$ ($\trLabelDiffCorrLo$ to $\trLabelDiffCorrHi$) against controls that
+also matched the distribution of training labels. The loss was not uniform. Within the
+\trCarbonateN{} carbonate-linked polymers, the correlation went from \trCarbonateControl{}
+in the size-matched controls to \trCarbonateFuera{} after exclusion (difference
+$\trCarbonateExclMinusControl$, $\trCarbonateExclMinusControlLo$ to
+$\trCarbonateExclMinusControlHi$), with \trCarbonateEtiqueta{} in the label-matched
+controls. Within the \trUreaN{} urea-linked polymers it instead rose from
+\trUreaControl{} to \trUreaFuera{} ($\trUreaExclMinusControl$, $\trUreaExclMinusControlLo$
+to $\trUreaExclMinusControlHi$), and urethanes changed little (\cref{si:tab:bylink}).
+These within-class estimates rest on few polymers, and the three classes describe one
+library.
 
 \begin{figure}[ht]
 \centering
@@ -324,21 +339,45 @@ the mean of two additional runs. Positive differences in Pearson correlation (a)
 and negative differences in MAE (b,c) favor the model. In (c) the MD prediction
 is calibrated on separate replicate pairs. Full training excludes all test systems.
 Size-matched subsets have as many training systems as the corresponding linkage
-exclusion. Bars are 95\% system-bootstrap intervals conditional on the fitted models.}
+exclusion; label-matched subsets also reproduce its distribution of training labels.
+The calibration in (c) uses historical pairs of all classes. $k$NN: ten nearest
+neighbors by Tanimoto similarity. Bars are 95\% system-bootstrap intervals conditional
+on the fitted models.}
 \label{fig:transfer}
 \end{figure}
 
+Part of the pooled loss reflects the level of the predictions rather than their order.
+A model that has not seen a class predicts it toward the mobility of the classes it has
+seen. Carbonates, the most mobile class, were predicted lower than by the size-matched
+controls (mean offset $\trCarbonateLevelExcl$ versus $\trCarbonateLevelControl$ in
+$\ln D$), and ureas, the least mobile, higher ($\trUreaLevelExcl$ versus
+$\trUreaLevelControl$; \cref{si:tab:levels}). Without carbonates the median training
+diffusivity falls from \trMedTrainFull{} to \trCarbonateMedTrainExcl~\AA$^2$/ns, and the
+label-matched controls reproduce most of the carbonate shift ($\trCarbonateLevelLabel$).
+Pooling the three fits therefore compresses the differences between classes. After
+subtracting class means from predictions and reference, the difference from the
+size-matched controls is $\trSizeDiffWithin$ ($\trSizeDiffWithinLo$ to
+$\trSizeDiffWithinHi$). The training-label distribution thus accounts for the shift in
+level, but not for the poorer ordering of carbonates. Ridge regression and a
+nearest-neighbor model on Tanimoto similarity lost more after exclusion
+(\cref{si:tab:transfer}); the nearest-neighbor model did not clearly outperform the run
+even with full training ($\trKnnFullDiff$, $\trKnnFullDiffLo$ to $\trKnnFullDiffHi$).
+
 For absolute error, the choice of baseline matters. Even with the test linkage
 excluded, the forest had a lower MAE than the raw simulation (\trExclMae{} versus
-\mlHoldSimMae{} in $\ln D$, \cref{fig:transfer}b). A simple regression fitted
-to separate pairs shrinks the single-run values toward the center of the distribution.
-It preserves the correlation and lowers the simulation MAE to \trCalMae{}.
-Against this calibrated run, the forest's MAE difference was $\trBaseCalMae$
-($\trBaseCalMaeLo$ to $\trBaseCalMaeHi$) with all linkages represented and
-$\trExclCalMae$ ($\trExclCalMaeLo$ to \trExclCalMaeHi) after exclusion
-(\cref{fig:transfer}c). Ridge regression also lost its clear correlation
-advantage after exclusion. Using origin-averaged labels for both training and
-evaluation yielded the same qualitative pattern (\cref{si:tab:transfer}).
+\mlHoldSimMae{} in $\ln D$, \cref{fig:transfer}b). An affine calibration fitted to the
+\trCalPairs{} historical pairs shrinks single-run values toward the center of the
+distribution, preserves the correlation and lowers the simulation MAE to \trCalMae.
+Against it, the forest's MAE difference was $\trBaseCalMae$ ($\trBaseCalMaeLo$ to
+$\trBaseCalMaeHi$) with all linkages represented and $\trExclCalMae$ ($\trExclCalMaeLo$
+to \trExclCalMaeHi) after exclusion (\cref{fig:transfer}c). That calibration has seen
+pairs of every class. Refitted without the pairs of the test linkage, it also
+underpredicts carbonates (offset $\trCarbonateLevelCalsin$) and its MAE rises to
+\trCalsinMae; against it the excluded forest's difference is $\trExclCalsinMae$
+($\trExclCalsinMaeLo$ to $\trExclCalsinMaeHi$). Whether a model beats a calibrated
+simulation of a new family therefore depends on whether historical replicas of that
+family exist. Origin-averaged labels for training and evaluation gave the same
+qualitative pattern (\cref{si:tab:transfer}).
 
 Changing the target changes the comparison again. For the \mlLongScreenN{}
 screening systems with \SI{50}{\nano\second} trajectories, the out-of-fold forest
@@ -413,8 +452,8 @@ level $\techoEndHetRho$, $p=\techoEndHetP$). Our replicas show a similar rank
 correlation ($\ownEndHetRho$, $p=\ownEndHetP$) but a smaller contrast between halves
 (\ownEndSdSlow{} against \ownEndSdFast; ratio \ownEndHetRatio, \ownEndHetRatioLo{} to
 \ownEndHetRatioHi), so the size of the effect is uncertain. For origin-averaged lithium
-labels, the rank correlations are also negative (\techoAvgHetRho{} for the platform and
-\ownAvgHetRho{} for our pairs). Using separate runs to estimate mobility weakens the
+labels, the rank correlations are also negative ($\techoAvgHetRho$ for the platform and
+$\ownAvgHetRho$ for our pairs). Using separate runs to estimate mobility weakens the
 end-point association (\cref{si:sec:own}).
 \ifconductivityready For conductivity the estimated association is small
 ($\rho=\genCondHetRho$, $p=\genCondHetP$), consistent with the simplifying noise assumption
@@ -461,8 +500,7 @@ estimated population correlation ceiling of \ownEndCombCeil{} (95\% interval \ow
 \ownEndCombCeilHi) with a single end-point label. The platform's pairs alone, used for the
 primary allocation calibration, give a ceiling of \techoEndCorr{} (\techoEndCorrLo{} to
 \techoEndCorrHi) against an independent end-point label, and an explained-variance ceiling of \techoEndRTwo{} (\cref{tab:ceiling}).
-For the origin-averaged label these are \techoAvgCorr{} and \techoAvgRTwo. The selection recalls in the table additionally
-assume Gaussian system values and noise. Averaging independent initializations raises reliability:
+For the origin-averaged label these are \techoAvgCorr{} and \techoAvgRTwo. Averaging independent initializations raises reliability:
 two end-point runs give \techoEndRelTwo{}, four give \techoEndRelFour{}, and reaching 0.8 requires
 \techoEndRepForEight{} runs (\techoAvgRepForEight{} for the origin-averaged label).
 
@@ -493,8 +531,10 @@ The paired comparisons in \cref{fig:transfer} do not use the estimated ceiling.
 
 \begin{table}[ht]
 \centering
-\caption{Estimates calibrated on the \nRep{} platform pairs in the screening population, including reliability of the mean of
-$n$ runs, model-implied population correlation ceiling, and Gaussian-model recall of the highest expected short-run labels. Origin-averaged labels use lag $T/2$.}\label{tab:ceiling}
+\caption{Reliability of the mean of $n$ runs and model-implied population correlation
+ceiling, calibrated on the \nRep{} platform pairs in the screening population.
+Origin-averaged labels use lag $T/2$. The corresponding Gaussian-model selection recalls
+are in \cref{si:tab:ceiling-recall}.}\label{tab:ceiling}
 {\footnotesize\input{tabla_techo}}
 \end{table}
 
@@ -606,52 +646,26 @@ roughly what separates a single early window from a curve averaged over all time
 tend to exceed estimates in later windows, especially among screening polymers. For ranking, this bias matters only to the
 extent that it differs between systems.
 
-Within a run, estimator choice changes the size and direction of the error
-(\cref{si:sec:prefix}). At \SI{5}{\nano\second}, prefix estimates overstate $\Dapp(25\,\mathrm{ns})$
-by factors of \preEndRatioFive{} (end-point) and \preFitRatioFive{} (linear fit). Power-law
-extrapolation reduces the error to $\times\prePowErrFive$ but underestimates the late MSD slope,
-and exponent- or precision-based stopping does not improve the fixed-length cost--error frontier.
+Prefix-based estimators, extrapolation and stopping rules are compared in
+\cref{si:sec:prefix}; none improves the fixed-length cost--error frontier.
 
 
 \subsection{Allocating additional runs near the selection cutoff}\label{sec:res-allocation}
-In calibrated campaigns of \alN{} candidates, uniform allocation increases top-decile
-recall from \alUnifTopTenBOne\% with one run to \alUnifTopTenBFour\% with four.
-Allocating replicas near the cutoff matches the latter recall with
-\alEqTopTenUnifFour{} runs per candidate on average (\cref{fig:allocation}).
-The budget ratio grows from $\times$\alSavingTopTenUnifFour{} for the top 10\%
-to $\times$\alSavingTopOneUnifFour{} for the top 1\%. Recalibrating with the
-\ownN{} SCAYLE pairs gives equivalent budgets of \alOwnEqTen{} and \alOwnEqOne{}
-runs, respectively (\cref{si:sec:alloc}).
-
-Sequential allocation requires \alRoundsTopTen{} additional simulation rounds
-for the top decile and \alRoundsTopOne{} for the top 1\%. A single additional
-round on the leading $4k$ candidates saves a factor of \alTwoStageFourkSavingTopTen{}
-for the top decile. For the top 1\%, this shortlist fails to match four uniform
-runs within the tested budget, while an $8k$ shortlist succeeds. Queuing costs may
-favor the simpler policy.
-
-In a joint Gaussian sensitivity analysis with the long-run reference as target,
-boundary allocation matches four uniform runs with \olEstTopTenEq{} runs for the
-top decile (\cref{si:tab:long-target}). This is a model prediction. In the actual
+The measured noise also bears on how a fixed simulation budget is spent. In calibrated
+campaigns of \alN{} candidates, uniform allocation increases top-decile recall from
+\alUnifTopTenBOne\% with one run to \alUnifTopTenBFour\% with four. Allocating replicas
+near the cutoff matches the latter recall with \alEqTopTenUnifFour{} runs per candidate
+on average, a budget ratio of $\times$\alSavingTopTenUnifFour{} that grows to
+$\times$\alSavingTopOneUnifFour{} for the top 1\% (\cref{si:fig:allocation}).
+Recalibrating with the \ownN{} SCAYLE pairs gives equivalent budgets of \alOwnEqTen{}
+and \alOwnEqOne{} runs, respectively. These are model predictions. In the actual
 \valAlNCamp{}-system comparison, boundary allocation recovers \valAlBoundTen\%
-of that decile, compared with \valAlRandomTen\% for random placement and
-\valAlOnlyATen\% for first runs alone. The paired difference from random placement
-spans $\valAlDiffLoTen$ to $+\valAlDiffHiTen$ percentage points. The comparison
-is inconclusive, and sharing starting structures with the long runs may favor
-first runs (\cref{si:sec:val-alloc}).
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/fig8_allocation.pdf}
-\caption{Recall of the true top set as a function of the mean number of \SI{5}{\nano\second} runs
-per candidate, for four ways of allocating the budget (\alReps{} simulated campaigns of \alN{}
-candidates with the measured noise; each run starts from a new, equilibrated structure). The
-true top set is the top $k$ by the expected \SI{5}{\nano\second} label of each system, not by its
-long-time diffusivity. The two-stage shortlist is fixed at $4k$. Bands show 95\% Monte Carlo
-intervals conditional on the calibrated model; markers show the mean budget with which
-boundary-focused allocation reaches the recall of four uniform replicates.}\label{fig:allocation}
-\end{figure}
-
+of the top decile, compared with \valAlRandomTen\% for random placement and
+\valAlOnlyATen\% for first runs alone, with a paired difference from random placement
+of $\valAlDiffLoTen$ to $+\valAlDiffHiTen$ percentage points. This check is
+inconclusive, and sharing starting structures with the long runs may favor first runs
+(\cref{si:sec:val-alloc}). Sequential rounds, a fixed-shortlist alternative and a
+long-run target are reported in \cref{si:sec:alloc,si:sec:long-target}.
 
 \subsection{Related transport labels}\label{sec:res-general}
 \ifconductivityready
@@ -728,7 +742,7 @@ Select by expected short-run label & Replicate uncertain candidates; use a fixed
 \addlinespace
 Compare similar candidates & Use independent initial structures; assess box-size bias separately & Replication reduces variance, not necessarily temporal or finite-size bias \\
 \addlinespace
-Evaluate a learned model & Hold out systems and relevant linkages. Compare against a calibrated run on a separate pair & The advantage depends on which chemistries the model has seen \\
+Evaluate a learned model & Hold out systems and relevant linkages; report within-class metrics. Compare against a run calibrated without the test family & The advantage depends on which chemistries the model and the baseline have seen \\
 \addlinespace
 Estimate equilibrium transport & Extend and test relaxation and lag stability & Even \SI{50}{\nano\second} rarely establishes the diffusive regime here \\
 \bottomrule
@@ -740,9 +754,10 @@ Estimate equilibrium transport & Extend and test relaxation and lag stability & 
 \subsection{Limitations}\label{sec:limitations}
 The linkage test uses three classes in one library. Removing a linkage changes
 the joint distribution of other features as well. The intervals describe variation
-across test polymers for fixed fits. They do not sample new classes, training sets
-or calibration pairs. Our calibration uses all types of platform pairs, so it
-assumes access to historical replicas even in the linkage-exclusion comparison.
+across test polymers for fixed fits. Refitting with other seeds changed the excluded
+advantage little, but the intervals do not sample new classes, training sets or
+calibration pairs, and the calibration without the test class rests on fewer
+historical pairs.
 The numerical results concern one force field and salt, and one temperature except for a
 check at \SI{393}{\kelvin} on \ampTN{} systems. The related transport
 observables share trajectories and physical information, so their agreement is evidence within
@@ -779,12 +794,13 @@ evaluated them on the other.
 \section{Conclusions}\label{sec:conclusion}
 A fingerprint model trained on single \SI{5}{\nano\second} simulations predicted
 a replicated lithium label more accurately than one simulation of a held-out polymer
-when all three linkage classes were represented in training. Removing the test
-linkage reduced the correlation more than removing the same number of randomly
-chosen examples. The forest still improved on the raw run in absolute error, but
-its advantage over a calibrated run was uncertain. For a new polymer family,
-benchmarking against one uncalibrated simulation can therefore overstate the
-practical gain from machine learning.
+when all three linkage classes were represented in training. Excluding the test
+linkage removed most of that advantage, but not uniformly: carbonate-linked polymers
+were ordered less well, urea-linked polymers were not, and pooling separately trained
+models compressed the differences in mobility between classes. Against a calibrated
+run, the conclusion depended on whether the calibration had seen the class. For a new
+polymer family, benchmarks should report within-class metrics and use a baseline with
+no more information about that family than the model has.
 
 We recommend reserving a separate pair of simulations for evaluation and testing
 the chemical split relevant to the intended screen. Replication improves precision
@@ -798,8 +814,8 @@ Direct validation of those savings requires campaigns run under the competing po
 \section*{Data and Software Availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.21 (21 December 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.21}.
+version 1.0.22 (21 December 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.22}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,
