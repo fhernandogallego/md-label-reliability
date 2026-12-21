@@ -1,16 +1,17 @@
-# How reliable are short molecular dynamics labels for machine learning?
+# Benchmarking machine learning with replicated molecular dynamics labels for polymer electrolytes
 
-Code and derived data for *How Reliable Are Short Molecular Dynamics Labels for Machine Learning?*
+Code and derived data for *Benchmarking Machine Learning with Replicated Molecular Dynamics Labels for Polymer Electrolytes*
 by F. Hernando-Gallego, D. Vasilev-Vasilev, D. García-Santos, A. Campo-Camacho and A. Gómez-Gómez.
 An [earlier preprint](https://doi.org/10.26434/chemrxiv.15010895/v2) used the title
 *Reliability of Short Molecular Dynamics Runs as Screening Labels*.
 
-[Version 1.0.20](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.20)
+[Version 1.0.21](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.21)
 (21 December 2026) includes 574 new simulations on SCAYLE. The 490-run replicate campaign
-includes 40 generator checks on 20 systems and 450 runs on 150 other systems. We evaluate a
-random forest and one simulation against a common pair of new runs. This version also excludes
-all 150 systems jointly in a sensitivity check, recalibrates allocation using those pairs and
-classifies connector carbonyls as carbonate, urethane or urea using both flanking heteroatoms.
+includes 40 generator checks on 20 systems and 450 runs on 150 other systems. We compare a
+random forest, ridge regression and a single MD run against the same two-run mean.
+The joint holdout excludes all 150 test systems from training. Exploratory checks withhold
+each linkage class, match training sizes with random subsets, calibrate the single-run
+baseline on separate pairs and repeat the comparison with origin-averaged labels.
 The [Zenodo concept record](https://doi.org/10.5281/zenodo.23483460) indexes archived versions.
 
 The analysis uses the public HTP-MD collection of polymer electrolyte simulations (Xie et al., *Nat. Commun.*
@@ -29,9 +30,20 @@ Main scripts: `analizar_curvas.py` (regime and lag dependence), `incertidumbre.p
 noise ceiling, noise sources), `analizar_prefijos.py`, `referencias.py` and `frontera.py` (truncated
 trajectories, stopping rules, cost-error frontier), `segmentos.py` (aging within runs), `ralentizacion.py` (what slows down with the lithium: anion, polymer
 and energy relaxation), `solvatacion.py` (local polymer environment of lithium and ion aggregation), `asignacion.py` and
-`validacion_asignacion.py` (adaptive replicate allocation and its check on real runs), `objetivo_largo.py` (Gaussian long-run-target sensitivity scenarios and approximate detectability), `ampliacion.py` (pilot extension at 393 K and in a 2×2×2 box), `replicas_propias.py` (independent replicate campaign), `ml_replicas_propias.py` (random forest against the campaign's runs), `ruido_quimica.py` (monomer chemistry and run-to-run noise, using the linkage rules in `enlaces.py`), `ml_demo.py`
+`validacion_asignacion.py` (adaptive replicate allocation and its check on real runs), `objetivo_largo.py` (Gaussian long-run-target sensitivity scenarios and approximate detectability), `ampliacion.py` (pilot extension at 393 K and in a 2×2×2 box), `replicas_propias.py` (independent replicate campaign), `ml_replicas_propias.py` (random forest against the campaign's runs), `transferencia.py` (linkage exclusions and baseline calibration), `figura_transferencia.py` (paired contrasts and tables), `ruido_quimica.py` (monomer chemistry and run-to-run noise, using the linkage rules in `enlaces.py`), `ml_demo.py`
 (random forest against the noise ceiling), `generalidad.py` (the same analyses for the anion diffusivity and the ionic conductivity), `toc.py` (table-of-contents graphic);
 `comun.py` holds the shared random seed. Script comments are in Spanish.
+
+## Paired prediction benchmark
+
+The [prediction file](resultados/transferencia_predicciones.csv) has one row per held-out
+polymer. The prefixes *extremos* and *medio* identify end-point and origin-averaged log
+diffusivity. The columns *md*, *cal* and *ref* are the original simulation, the calibrated
+original and the mean of two re-equilibrated runs. For each model *base* uses all training
+systems, *fuera* excludes the test linkage and *control1* through *control5* are size-matched
+random subsets for the end-point comparison. The [summaries](resultados/transferencia.json)
+average the five metrics, keeping the polymer as the resampling unit. Each interval conditions
+on the trained models. The linkage split tests the marked junction. Other motifs can overlap.
 
 ## Reproducing the results
 
@@ -62,6 +74,10 @@ intervals, checks the HTP-MD controls, and compares every result with the author
 summary (agreement within 1e-12). `verificar_resultados.py` also reproduces the random system
 selection. The raw pilot trajectories are not needed for this compact-input analysis.
 This small protocol check does not validate adaptive allocation or resolve a structural variance component.
+
+The pilot extension added 34 simulations, comprising 20 at 393 K, eight in larger boxes
+and six generator checks in three systems. The extension file also contains the original
+pilot controls. Only additional runs count toward the total of 574.
 
 The independent replicate campaign is complete: 490 new runs on SCAYLE. A seed fixed before the runs
 (20261212) drew 20 platform-replicated systems to check our structure generator and 150 screening systems

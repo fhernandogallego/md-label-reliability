@@ -203,6 +203,11 @@ def tipo(smi):
     assert len(matches) == 1, smi
     return {"OO": "carbonato", "ON": "uretano", "NO": "uretano", "NN": "urea"}[matches[0]]
 smiles = A.merge(pd.read_csv("resultados/estructuras.csv")[["id","mol_smiles"]], on="id", validate="one_to_one")
+from rdkit.Chem import rdFingerprintGenerator
+gen_morgan = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+moleculas = smiles.mol_smiles.map(Chem.MolFromSmiles)
+assert moleculas.map(Chem.MolToSmiles).is_unique
+assert moleculas.map(lambda mol: gen_morgan.GetCountFingerprintAsNumPy(mol).tobytes()).is_unique
 clase = smiles.set_index("sistema").mol_smiles.map(tipo)
 dif = pd.concat([dh["first"] - dh["last"], dp])
 subgrupo = clase.loc[dif.index]
@@ -234,3 +239,80 @@ for modelo, pref in (("propia", "Own"), ("constante", "Flat")):
         assert np.isclose(eq, row["presupuesto"])
         assert f"\\newcommand{{\\al{pref}Eq{nt}}}{{{eq:.2f}}}" in Path("paper/numeros_asignacion.tex").read_text()
 print("Enlaces terminales y sensibilidades de asignación verificados.")
+
+# El conjunto de evaluación y los tres tamaños se comprueban con la clasificación
+# independiente por SMARTS. Recalcular los contrastes desde las predicciones publicadas.
+tra = read("transferencia")
+tp = pd.read_csv("resultados/transferencia_predicciones.csv", index_col="sistema")
+assert set(tp.index) == muestra and tp.index.is_unique and tp.index.is_monotonic_increasing
+assert (clase.loc[tp.index] == tp.enlace).all()
+np.testing.assert_allclose(tp.extremos_rf_base, hold.loc[tp.index, "holdout"], rtol=0, atol=1e-12)
+assert tra["n_train"]["base"] == len(A) - len(tp)
+for nombre, g in tp.groupby("enlace"):
+    assert tra["n_train"][nombre] == ((~clase.index.isin(tp.index)) & clase.ne(nombre)).sum()
+    assert tra["por_enlace"][nombre]["n"] == len(g)
+    for met in ("md", "rf_base", "rf_fuera", "ridge_base", "ridge_fuera"):
+        serie = g["extremos_" + met]
+        np.testing.assert_allclose(tra["por_enlace"][nombre][met],
+                                   [serie.corr(g.extremos_ref), (serie-g.extremos_ref).abs().mean()])
+    pares = [g[f"extremos_rf_control{j}"] for j in range(1,6)]
+    np.testing.assert_allclose(tra["por_enlace"][nombre]["rf_control"],
+        np.mean([[p.corr(g.extremos_ref), (p-g.extremos_ref).abs().mean()] for p in pares], axis=0))
+ix_tr = np.vstack([np.arange(len(tp)), np.random.default_rng(SEMILLA_BOOT).integers(
+    len(tp), size=(N_BOOT, len(tp)))])
+for med in ("extremos", "medio"):
+    datos = EC[EC.sistema.isin(muestra)].pivot(index="sistema", columns="modo", values=med).loc[tp.index]
+    media = (datos.htpeq_c1 + datos.htpeq_c2)/2
+    np.testing.assert_allclose(tp[med+"_ref"], media)
+    np.testing.assert_allclose(tp[med+"_md"], datos.htpmd_original)
+    y_tr = media.to_numpy()[ix_tr]
+    def valores(col):
+        x_tr = tp[med + "_" + col].to_numpy()[ix_tr]
+        return np.array([correlacion(x_tr, y_tr), np.mean(abs(x_tr-y_tr), axis=1)])
+    def contrasta(res, vals):
+        for k, serie in zip(("r", "mae"), vals):
+            np.testing.assert_allclose([res[k]["valor"], *res[k]["ic"]],
+                [serie[0], *np.percentile(serie[1:], [2.5, 97.5])], atol=1e-12, rtol=0)
+    md_tr = valores("md")
+    contrasta(tra[med]["md"], md_tr)
+    originales = rep.loc[~rep.carpeta.str.contains("new_config"), :].set_index("sistema")
+    replicas_cal = rep.loc[rep.carpeta.str.contains("new_config"), :].set_index("sistema")
+    assert set(originales.index) == set(replicas_cal.index) and muestra.isdisjoint(originales.index)
+    assert len(originales) == tra["calibracion"]["n"]
+    x_cal = np.log(originales["D_"+med])
+    y_cal = np.log(replicas_cal.loc[x_cal.index, "D_"+med])
+    slope = x_cal.cov(y_cal)/x_cal.var()
+    offset = y_cal.mean() - slope*x_cal.mean()
+    assert slope > 0
+    np.testing.assert_allclose([slope,offset], [tra["calibracion"][med][k] for k in ("pendiente","intercepto")])
+    np.testing.assert_allclose(tp[med+"_cal"], slope*datos.htpmd_original+offset)
+    cal_tr = valores("cal")
+    contrasta(tra[med]["cal"], cal_tr)
+    for met in ("rf", "ridge"):
+        rf_tr = tra[med][met]
+        pares = {p: valores(met+"_"+p) for p in ("base", "fuera")}
+        if med == "extremos":
+            sub = [valores(f"{met}_control{j}") for j in range(1,6)]
+            np.testing.assert_allclose(rf_tr["por_control"], [x[:,0] for x in sub])
+            pares["control"] = sum(sub)/len(sub)
+        for p, vals in pares.items():
+            contrasta(rf_tr[p], vals)
+            contrasta(rf_tr[p+"_menos_md"], vals-md_tr)
+            contrasta(rf_tr[p+"_menos_cal"], vals-cal_tr)
+            if p != "fuera":
+                contrasta(rf_tr["fuera_menos_"+p], pares["fuera"]-vals)
+print("Contrastes por enlace, controles de tamaño y dos estimadores de difusividad verificados.")
+
+# Contrastar las cifras que se citan en resumen, carta y discusión con sus macros.
+tex_tr = Path("paper/numeros_transferencia.tex").read_text()
+for key, typ, prefix, dec in (("fuera", "r", "ExclCorr", 2), ("fuera", "mae", "ExclMae", 3),
+        ("fuera_menos_md", "r", "ExclDiffCorr", 2), ("control", "r", "MatchedCorr", 2),
+        ("fuera_menos_control", "r", "SizeDiffCorr", 2),
+        ("base_menos_cal", "mae", "BaseCalMae", 3), ("fuera_menos_cal", "mae", "ExclCalMae", 3)):
+    v = tra["extremos"]["rf"][key][typ]
+    for suffix, value in zip(("", "Lo", "Hi"), [v["valor"], *v["ic"]]):
+        assert f"\\newcommand{{\\tr{prefix}{suffix}}}{{{value:.{dec}f}}}" in tex_tr
+for name, val, dec in (("FullR", MR["holdout_pearson"], 3), ("SingleR", sim, 3),
+                       ("MatchedGain", tra["extremos"]["rf"]["control_menos_md"]["r"]["valor"], 2)):
+    assert f"\\newcommand{{\\tr{name}}}{{{val:.{dec}f}}}" in tex_tr
+print("Monómeros, huellas y cifras de transferencia del texto verificados.")

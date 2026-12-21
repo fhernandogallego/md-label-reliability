@@ -29,7 +29,7 @@
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\theequation}{S\arabic{equation}}
 
-\title{Supporting Information\\[4pt]\large How Reliable Are Short Molecular Dynamics Labels for Machine Learning?}
+\title{Supporting Information\\[4pt]\large Benchmarking Machine Learning with Replicated Molecular Dynamics Labels for Polymer Electrolytes}
 \author{Francisco Hernando-Gallego, Dimitar Vasilev-Vasilev, Diego Garc\'ia-Santos,\\
 Alfonso Campo-Camacho, Alberto G\'omez-G\'omez}
 \date{}
@@ -320,7 +320,7 @@ share.
 \emph{Design.} With a seed fixed before any run (\ownSeed), we drew \ownValNSeed{} systems at random
 among those replicated by the platform (excluding the pilot systems) to check our structure
 generator, and \ownN{} screening systems among those with neither a platform replica nor pilot
-runs; \ownLongOverlap{} of the latter has a long run. The released workflow re-draws both samples
+runs. Only \ownLongOverlap{} of the latter also has a long run. The released workflow re-draws both samples
 from the seed and checks that the labels belong to them. Production was the dataset's protocol
 (PCFF+, NVT at \SI{353}{\kelvin}, \SI{5}{\nano\second}) on SCAYLE with LAMMPS (29 August 2024).
 Each of the \ownN{} systems received three runs: one from the original relaxed structure with new
@@ -493,6 +493,62 @@ On their \mlLeakN{} labels, predictor correlation is \mlLeakTraj{} for trajector
 \mlLeakSys{} for system splitting. This small difference is specific to the model and data;
 keeping all trajectories of each system together remains necessary to avoid leakage.
 
+\paragraph{Holding out an entire linkage class.}
+The joint holdout in \cref{si:sec:own} defines the full training set.
+For linkage exclusion, we fit three models, each on the two other linkage classes,
+using the marked carbonyl classification in \cref{si:sec:chemistry}.
+A monomer may contain other carbonyls. This split excludes a particular linkage at
+the connectors and does not eliminate every occurrence of the corresponding motif.
+We pooled one prediction per test system before computing each metric.
+Differences in calibration between the three fits can affect pooled correlation.
+We therefore also report descriptive correlations within each class
+(\cref{si:tab:bylink}).
+
+For the size control, we drew a subset without replacement from the full training set
+for each test class, matching the corresponding exclusion size (\cref{si:tab:bylink}).
+We repeated the three draws \trDraws{} times with a fixed random seed and used
+identical subsets for both algorithms. For each draw we calculated the metrics
+on all \ownN{} systems and then averaged the metrics across draws. The forest's
+end-point correlation ranged from \trControlMin{} to \trControlMax{} across draws.
+Bootstrap resampling uses the same systems across draws, algorithms and splits.
+The intervals quantify test-sample uncertainty conditional on these fits and are
+unadjusted for the exploratory comparisons.
+
+\paragraph{Baselines.}
+Ridge regression uses the same unscaled fingerprint counts, an intercept and
+an untuned penalty of 1 in the sum-of-squares objective. To check how much of
+the MAE improvement could be obtained by shrinking a noisy run alone, we regress
+the platform replica on the original by ordinary least squares in the \nRep{}
+historical pairs, disjoint from the test set. In units of \AA$^2$/ns before taking
+logs, the fitted end-point predictor is $\trSlope A \trIntercept$. It has the same
+Pearson correlation as $A$ because its slope is positive. Calibration has access
+to historical pairs from all three linkage classes and is held fixed across splits.
+For the origin-averaged check we refit both algorithms and the calibration using
+$\ln D_{\rm app}(T/2)$ and recompute the reference from that estimator.
+
+\begin{table}[!htbp]
+\centering
+\caption{Prediction against the two-run mean on \ownN{} jointly held-out systems.
+Differences are model minus raw MD, computed before rounding. Correlations are Pearson coefficients and
+MAE is in natural-log units. RF denotes the random forest. Full uses \mlHoldTrain{}
+training systems. Excluded omits the test linkage. Size matched averages metrics
+from random subsets.}
+\label{si:tab:transfer}
+\smallskip
+{\small\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{4pt}\input{tabla_transferencia}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{End-point performance within each linkage class. Test gives the number
+of test polymers and Train gives the number of training polymers for the excluded
+and size-matched fits. The three pairs of columns after MD refer to the forest.
+Small groups make the within-class estimates uncertain.}
+\label{si:tab:bylink}
+\smallskip
+{\small\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{4pt}\input{tabla_por_enlace}}
+\end{table}
+
 \section{End-point estimator}\label{si:sec:endpoint}
 The end-point value of the \SI{5}{\nano\second} runs deviates from the power law fitted over
 20\% to 60\% of the same curve with a standard deviation of \epSd{} in log units, a typical factor of
@@ -510,6 +566,7 @@ fitted over lags between 20\% and 60\% of the run. Dashed lines mark a factor of
 \label{si:fig:endpoint}
 \end{figure}
 
+\clearpage
 \section{Paired short and long runs}\label{si:sec:pairs}
 \begin{figure}[!htbp]
 \centering
@@ -766,10 +823,13 @@ $\widetilde N_{80}=N[(z_{0.975}+z_{0.8})s_\Delta/\overline\Delta]^2$ gives rough
 campaigns at those sizes and is not a validated sample-size requirement.
 
 \section{Allocation with the long run as target}\label{si:sec:long-target}
-The \olN{} screening systems with a replica and a long run give the correlation between the
-expected short label and the long-run reference ($D_\mathrm{app}$ at \SI{25}{\nano\second}):
-the replica, which starts from a structure independent of the long run, correlates \olCorrBL{}
-with it, and the two short runs correlate \olCorrAB{} with each other, so
+For \olN{} systems, we estimate the correlation between the expected short label
+and the long-run reference ($D_\mathrm{app}$ at \SI{25}{\nano\second}).
+Write $A$ for the original short label, $B$ for the platform replica and $L$ for
+the reference. If short-run errors are mutually uncorrelated with equal variance,
+both are uncorrelated with the expected label and the error in $B$ is uncorrelated
+with $L$, then $\rho(B,L)=\rho\sqrt{r}$ and $\rho(A,B)=r$. The original and
+long run can share structure. We obtain
 $\rho = \olCorrBL/\sqrt{\olCorrAB} = \olRho$ (bootstrap percentile interval \olRhoLo{} to 1;
 the unconstrained ratio bootstrap extends above 1 and is truncated at the correlation boundary).
 The sensitivity model assumes a Gaussian joint distribution. The

@@ -1,7 +1,7 @@
 {
-  "title": "How reliable are short molecular dynamics labels for machine learning? Code and derived data",
+  "title": "Benchmarking machine learning with replicated molecular dynamics labels for polymer electrolytes — code and derived data",
   "upload_type": "software",
-  "description": "Version 1.0.20 of the analysis code, compact inputs and manuscript sources for 'How Reliable Are Short Molecular Dynamics Labels for Machine Learning?'. Includes the conductivity analysis, 574 new simulations on SCAYLE, paired comparisons of a fingerprint model and a single run against two other runs, a joint holdout of 150 systems, and system-bootstrap intervals. Includes three-way linkage classification, an exploratory analysis of chemistry and label noise, and simulated allocation under alternative calibrations. Raw trajectories are excluded. Code is MIT-licensed. Data rights and upstream CC BY-NC 4.0 notices are specified in LICENSE-data and resultados/README_fuentes.md.",
+  "description": "Version 1.0.21 of the analysis code, compact inputs and manuscript sources for 'Benchmarking Machine Learning with Replicated Molecular Dynamics Labels for Polymer Electrolytes'. Includes the conductivity analysis, 574 new simulations on SCAYLE, paired comparisons of a fingerprint model and a single run against two other runs, a joint holdout of 150 systems, and system-bootstrap intervals. Includes linkage-class holdouts, matched-size controls, a ridge baseline, single-run calibration, an exploratory analysis of chemistry and label noise, and simulated allocation under alternative calibrations. Raw trajectories are excluded. Code is MIT-licensed. Data rights and upstream CC BY-NC 4.0 notices are specified in LICENSE-data and resultados/README_fuentes.md.",
   "license": "MIT",
   "creators": [
     {
@@ -49,6 +49,6 @@
       "scheme": "doi"
     }
   ],
-  "version": "1.0.20",
+  "version": "1.0.21",
   "publication_date": "2026-12-21"
 }

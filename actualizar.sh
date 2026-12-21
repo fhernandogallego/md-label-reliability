@@ -58,6 +58,8 @@ if [[ $REUSE_CAMPAIGNS -eq 1 ]]; then run asignacion.py tablas; else run asignac
 run validacion_asignacion.py
 run objetivo_largo.py
 run ml_replicas_propias.py
+run transferencia.py
+run figura_transferencia.py
 run ruido_quimica.py
 if [[ $WITHOUT_CONDUCTIVITY -eq 1 ]]; then run generalidad.py --sin-conductividad; else run generalidad.py; fi
 run figuras_diagnostico.py
@@ -73,6 +75,9 @@ if command -v pdflatex >/dev/null; then
     bibtex manuscript
     pdflatex -halt-on-error -interaction=batchmode manuscript
     pdflatex -halt-on-error -interaction=batchmode manuscript
+    if grep -q 'Rerun to get' manuscript.log; then
+      pdflatex -halt-on-error -interaction=batchmode manuscript
+    fi
   ) > "$LOG_DIR/latex.log" 2>&1 || { cat "$LOG_DIR/latex.log" >&2; exit 1; }
   echo "PDF regenerados: paper/manuscript.pdf y paper/si.pdf"
 else
