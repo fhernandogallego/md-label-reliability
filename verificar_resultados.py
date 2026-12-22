@@ -369,3 +369,31 @@ for prefix, v in (("SizeDiffWithin", rfj["fuera_menos_control"]["r_dentro"]),
     for suffix, value in zip(("", "Lo", "Hi"), [v["valor"], *v["ic"]]):
         assert f"\\newcommand{{\\tr{prefix}{suffix}}}{{{value:.{dec}f}}}" in tex_tr, prefix
 print("Correlación dentro de clase, calibración sin la clase, controles de etiquetas y semillas verificados.")
+
+# Contrastes pareados a partir de las predicciones publicadas. Rangos medios con pandas.
+def comprobar_contraste(v, serie, prefijo=None):
+    vals = [serie[0], *np.percentile(serie[1:], [2.5, 97.5])]
+    np.testing.assert_allclose([v["valor"], *v["ic"]], vals, rtol=0, atol=1e-12)
+    if prefijo:
+        for suf, val in zip(("", "Lo", "Hi"), vals):
+            assert f"\\newcommand{{\\tr{prefijo}{suf}}}{{{val:.3f}}}" in tex_tr
+
+for med in ("extremos", "medio"):
+    err = lambda k: (tp[med+"_"+k] - tp[med+"_ref"]).abs().to_numpy()
+    comprobar_contraste(tra[med]["mae_calsin_menos_cal"], (err("calsin")-err("cal"))[ix_tr].mean(1),
+                        "CalPenalty" if med == "extremos" else None)
+for grupo, nombre in (("carbonato", "Carbonate"), ("uretano", "Urethane"), ("urea", "Urea")):
+    sub = tp[tp.enlace == grupo]
+    n = len(sub)
+    ids = np.vstack([np.arange(n), np.random.default_rng(SEMILLA_BOOT).integers(n, size=(N_BOOT, n))])
+    def rangos(col):
+        return pd.DataFrame(sub["extremos_"+col].to_numpy()[ids]).rank(axis=1).to_numpy()
+    ref_rank = rangos("ref")
+    datos = tra["por_enlace"][grupo]["spearman"]
+    fuera_rank = correlacion(rangos("rf_fuera"), ref_rank)
+    comprobar_contraste(datos["fuera"], fuera_rank)
+    for k, suf in (("control","RankSize"), ("etiqueta","RankLabel")):
+        control_rank = np.mean([correlacion(rangos(f"rf_{k}{j}"), ref_rank) for j in range(1,6)], axis=0)
+        comprobar_contraste(datos[k], control_rank)
+        comprobar_contraste(datos["fuera_menos_"+k], fuera_rank-control_rank, nombre+suf)
+print("Spearman por clase y diferencias pareadas entre calibraciones verificados.")

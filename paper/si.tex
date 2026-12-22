@@ -588,6 +588,38 @@ columns average the \trDraws{} draws.}
 {\small\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{5pt}\input{tabla_niveles}}
 \end{table}
 
+\paragraph{Calibration sensitivity.}
+For each test polymer we subtracted the absolute error of the all-class calibration
+from that of the calibration excluding its linkage. The mean paired increase in
+end-point error was \trCalPenalty{} in $\ln D$ (95\% interval \trCalPenaltyLo{} to
+\trCalPenaltyHi). We resampled the \ownN{} test polymers with both calibrations fixed.
+The restricted fits have fewer pairs as well as different chemical coverage.
+
+\FloatBarrier
+\paragraph{Within-class ranking.}
+We calculated the difference in Spearman correlation with the two-run mean
+between the excluded forest and each control, averaging correlations over
+the \trDraws{} draws. Each of 2,000 paired bootstrap samples of polymers within
+a class uses fresh ranks with ties assigned their average rank. The intervals
+condition on the fitted models and are unadjusted for multiple comparisons.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Linkage & Excluded minus size matched & Excluded minus label matched \\
+ & $\Delta\rho_S$ (95\% CI) & $\Delta\rho_S$ (95\% CI) \\
+\midrule
+Carbonate & $\trCarbonateRankSize$ ($\trCarbonateRankSizeLo$, $\trCarbonateRankSizeHi$) & $\trCarbonateRankLabel$ ($\trCarbonateRankLabelLo$, $\trCarbonateRankLabelHi$) \\
+Urethane & $\trUrethaneRankSize$ ($\trUrethaneRankSizeLo$, $\trUrethaneRankSizeHi$) & $\trUrethaneRankLabel$ ($\trUrethaneRankLabelLo$, $\trUrethaneRankLabelHi$) \\
+Urea & $\trUreaRankSize$ ($\trUreaRankSizeLo$, $\trUreaRankSizeHi$) & $\trUreaRankLabel$ ($\trUreaRankLabelLo$, $\trUreaRankLabelHi$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For urethanes, the Spearman interval barely excludes zero, whereas the Pearson
+interval spans zero. These small subgroups warrant caution.
+
 \section{End-point estimator}\label{si:sec:endpoint}
 The end-point value of the \SI{5}{\nano\second} runs deviates from the power law fitted over
 20\% to 60\% of the same curve with a standard deviation of \epSd{} in log units, a typical factor of
@@ -605,7 +637,6 @@ fitted over lags between 20\% and 60\% of the run. Dashed lines mark a factor of
 \label{si:fig:endpoint}
 \end{figure}
 
-\clearpage
 \section{Paired short and long runs}\label{si:sec:pairs}
 \begin{figure}[!htbp]
 \centering

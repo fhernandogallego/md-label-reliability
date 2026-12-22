@@ -31,6 +31,7 @@ for k, grupo in (("Excl", "fuera"), ("ExclDiff", "fuera_menos_md"), ("Matched", 
                  ("SizeDiff", "fuera_menos_control"), ("BaseCal", "base_menos_cal"),
                  ("ExclCal", "fuera_menos_cal")):
     tex += estimador(k + "Corr", rf[grupo]["r"], 2) + estimador(k + "Mae", rf[grupo]["mae"], 3)
+tex += estimador("CalPenalty", e["mae_calsin_menos_cal"], 3)
 tex += estimador("CalMae", e["cal"]["mae"], 3)
 tex += macro("FullR", f'{rf["base"]["r"]["valor"]:.3f}')
 tex += macro("SingleR", f'{e["md"]["r"]["valor"]:.3f}')
@@ -42,6 +43,8 @@ tex += macro("ControlMax", f'{max(x[0] for x in rf["por_control"]):.2f}')
 clases = {"carbonato": "Carbonate", "uretano": "Urethane", "urea": "Urea"}
 for tipo, en in clases.items():
     g = d["por_enlace"][tipo]
+    for k, pref in (("control", "RankSize"), ("etiqueta", "RankLabel")):
+        tex += estimador(en + pref, g["spearman"]["fuera_menos_" + k], 3)
     tex += macro(en + "N", g["n"])
     for k in ("base", "control", "fuera"):
         tex += macro(en + k.title(), f'{g["rf_"+k][0]:.2f}')

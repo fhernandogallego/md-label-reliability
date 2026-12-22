@@ -41,23 +41,18 @@ measurement reliability, replicate allocation, high-throughput screening}
 \textbf{Working revision: per-trajectory conductivity input pending; conductivity results are excluded.}\par
 \fi
 Can a model trained on single molecular dynamics (MD) runs predict a replicated lithium
-diffusivity label better than one simulation of the test polymer? Earlier work inferred
-simulation error from differences between two runs; we instead reserved two new runs per
-test polymer as a common reference for the model and the original run.
-We combined HTP-MD with \ownTotalRuns{} new simulations of polymer electrolytes and
+diffusivity label better than one simulation of a new polymer?
+Using HTP-MD and \ownTotalRuns{} additional simulations of polymer electrolytes, we
 estimated a single-run reliability of \ownEndCombRel{} (95\% CI \ownEndCombRelLo{} to
 \ownEndCombRelHi) for \SI{5}{\nano\second} end-point log diffusivity from \ownCombN{} pairs.
-On \ownN{} randomly selected polymers held out together, a fingerprint random forest
+Across \ownN{} randomly selected polymers held out together, a fingerprint random forest
 correlated more strongly than one MD run with the mean of two additional runs
-(\trFullRTwo{} versus \trSingleRTwo, paired difference \mlHoldDelta{},
-95\% CI \mlHoldDeltaLo{} to \mlHoldDeltaHi).
-In an exploratory test, excluding the test polymer's linkage class (carbonate, urethane
-or urea) reduced the advantage to \trExclDiffCorr{} (95\% CI $\trExclDiffCorrLo$ to
-\trExclDiffCorrHi), against \trMatchedGain{} after removing the same number of training
-polymers at random. The loss was concentrated in carbonate-linked polymers and persisted
-when the training-label distribution was matched. The benchmark targets a short-run
-label: on \mlLongLitN{} literature polymers, one run ranked a \SI{50}{\nano\second}
-reference better than the model (Spearman \mlLongLitShort{} versus \mlLongLitModel).
+(\trFullR{} versus \trSingleR{}, paired difference \mlHoldDelta{}, 95\% CI
+\mlHoldDeltaLo{} to \mlHoldDeltaHi).
+In an exploratory test, excluding the test polymer's linkage class reduced the advantage
+to \trExclDiffCorr{} (95\% CI $\trExclDiffCorrLo$ to \trExclDiffCorrHi), with the loss
+concentrated in carbonate-linked polymers even after matching training set sizes and
+label counts by decile.
 \end{abstract}
 
 
@@ -244,9 +239,9 @@ population alone.
 For each of our \ownN{} test polymers, $A$ denotes the original label and $B,C$
 the two labels from re-equilibrated structures. We compare Pearson correlations of
 the model and of $A$ with $(B+C)/2$. The reference is noisy and the three runs share
-the starting polymer chains. Any structural memory of those chains is common to $A$
-and the reference but cannot be predicted from the monomer, so it favors the
-simulation. The paired comparison measures performance against that reference
+the starting polymer chains. Residual structural memory could favor the original
+run if its errors correlate positively with those of the reference. The data cannot
+establish the magnitude of this effect. The paired comparison measures performance against that reference
 directly. Interpreting it in terms of expected labels additionally requires
 comparable initialization protocols and uncorrelated run errors.
 
@@ -256,9 +251,8 @@ mean absolute error (MAE) with those of $A$. We then refit a separate model for 
 linkage class, excluding all training systems with that linkage. We pool the resulting
 predictions over the original test set. Size-matched controls replace each restricted
 training set with an equally large random subset of the \mlHoldTrain{} systems.
-Label-matched controls also reproduce, decile by decile, the distribution of training
-labels left by each exclusion, so that a loss relative to them cannot come from a
-narrower range of training mobilities alone. Because three separately trained models
+Label-matched controls also match counts in each decile of the training labels.
+The values within deciles and other chemical features can still differ. Because three separately trained models
 are pooled, we also report the pooled within-class correlation, computed after
 subtracting each class mean from predictions and reference, and the mean level offset
 of each class. We refit the excluded forests with \trSeeds{} random seeds, and compared
@@ -300,12 +294,10 @@ target (\cref{si:sec:long-target}).
 % =============================================================================
 \subsection{When does a model outperform a single simulation?}\label{sec:res-transfer}
 On the \ownN{} test polymers, a random forest fitted to the other \mlHoldTrain{} systems
-correlated more strongly with the two-run mean than the original run did (\trFullRTwo{}
-versus \trSingleRTwo, paired difference \mlHoldDelta{}, 95\% interval \mlHoldDeltaLo{} to
+correlated more strongly with the two-run mean than the original run did (\trFullR{}
+versus \trSingleR, paired difference \mlHoldDelta{}, 95\% interval \mlHoldDeltaLo{} to
 \mlHoldDeltaHi; \cref{fig:transfer}a). Out-of-fold predictions give the same picture
-(\mlOwnMeanTwo; \cref{tab:ml}). Because the three runs share the starting polymer chains,
-any memory of those chains favors the run, so in this respect the advantage is
-conservative. The agreement between the run and the reference matches the measurement
+(\mlOwnMeanTwo; \cref{tab:ml}). The agreement between the run and the reference matches the measurement
 model calibrated on the same pairs (\cref{si:sec:own}), a check that cannot detect such
 shared memory. These comparisons evaluate a protocol rather than rank algorithms: the
 fingerprint models are deliberately simple, and any predictor can be scored against the
@@ -347,8 +339,7 @@ on the fitted models.}
 \end{figure}
 
 Part of the pooled loss reflects the level of the predictions rather than their order.
-A model that has not seen a class predicts it toward the mobility of the classes it has
-seen. Carbonates, the most mobile class, were predicted lower than by the size-matched
+Carbonates, the most mobile class, were predicted lower than by the size-matched
 controls (mean offset $\trCarbonateLevelExcl$ versus $\trCarbonateLevelControl$ in
 $\ln D$), and ureas, the least mobile, higher ($\trUreaLevelExcl$ versus
 $\trUreaLevelControl$; \cref{si:tab:levels}). Without carbonates the median training
@@ -357,8 +348,12 @@ label-matched controls reproduce most of the carbonate shift ($\trCarbonateLevel
 Pooling the three fits therefore compresses the differences between classes. After
 subtracting class means from predictions and reference, the difference from the
 size-matched controls is $\trSizeDiffWithin$ ($\trSizeDiffWithinLo$ to
-$\trSizeDiffWithinHi$). The training-label distribution thus accounts for the shift in
-level, but not for the poorer ordering of carbonates. Ridge regression and a
+$\trSizeDiffWithinHi$). Matching label counts by decile reproduced most of the carbonate level shift.
+Within carbonates, rank agreement still fell relative to those controls
+(Spearman difference $\trCarbonateRankLabel$, 95\% interval
+$\trCarbonateRankLabelLo$ to $\trCarbonateRankLabelHi$). The rank differences
+were positive for ureas and urethanes, although the urethane result was sensitive
+to the choice of metric (\cref{si:sec:ml}). Ridge regression and a
 nearest-neighbor model on Tanimoto similarity lost more after exclusion
 (\cref{si:tab:transfer}); the nearest-neighbor model did not clearly outperform the run
 even with full training ($\trKnnFullDiff$, $\trKnnFullDiffLo$ to $\trKnnFullDiffHi$).
@@ -373,10 +368,11 @@ $\trBaseCalMaeHi$) with all linkages represented and $\trExclCalMae$ ($\trExclCa
 to \trExclCalMaeHi) after exclusion (\cref{fig:transfer}c). That calibration has seen
 pairs of every class. Refitted without the pairs of the test linkage, it also
 underpredicts carbonates (offset $\trCarbonateLevelCalsin$) and its MAE rises to
-\trCalsinMae; against it the excluded forest's difference is $\trExclCalsinMae$
-($\trExclCalsinMaeLo$ to $\trExclCalsinMaeHi$). Whether a model beats a calibrated
-simulation of a new family therefore depends on whether historical replicas of that
-family exist. Origin-averaged labels for training and evaluation gave the same
+\trCalsinMae. The paired increase in MAE relative to calibration on all classes
+was \trCalPenalty{} (\trCalPenaltyLo{} to \trCalPenaltyHi). Exclusion also reduces
+the number of calibration pairs. Against this restricted calibration, the forest's
+MAE difference was $\trExclCalsinMae$ ($\trExclCalsinMaeLo$ to $\trExclCalsinMaeHi$).
+Origin-averaged labels for training and evaluation gave the same
 qualitative pattern (\cref{si:tab:transfer}).
 
 Changing the target changes the comparison again. For the \mlLongScreenN{}
@@ -795,10 +791,11 @@ evaluated them on the other.
 A fingerprint model trained on single \SI{5}{\nano\second} simulations predicted
 a replicated lithium label more accurately than one simulation of a held-out polymer
 when all three linkage classes were represented in training. Excluding the test
-linkage removed most of that advantage, but not uniformly: carbonate-linked polymers
-were ordered less well, urea-linked polymers were not, and pooling separately trained
-models compressed the differences in mobility between classes. Against a calibrated
-run, the conclusion depended on whether the calibration had seen the class. For a new
+linkage reduced the pooled correlation advantage. Rank agreement fell for carbonates
+and rose for ureas and urethanes in exploratory comparisons with size-matched controls.
+Pooling the three fits compressed the differences in mobility between classes.
+The forest's MAE advantage was clearer when calibration of the competing run also
+excluded the test linkage. For a new
 polymer family, benchmarks should report within-class metrics and use a baseline with
 no more information about that family than the model has.
 
@@ -814,8 +811,8 @@ Direct validation of those savings requires campaigns run under the competing po
 \section*{Data and Software Availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.22 (21 December 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.22}.
+version 1.0.23 (22 December 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.23}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,

@@ -5,10 +5,10 @@ by F. Hernando-Gallego, D. Vasilev-Vasilev, D. García-Santos, A. Campo-Camacho 
 An [earlier preprint](https://doi.org/10.26434/chemrxiv.15010895/v2) used the title
 *Reliability of Short Molecular Dynamics Runs as Screening Labels*.
 
-[Version 1.0.22](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.22)
-(21 December 2026) includes 574 new simulations on SCAYLE. The 490-run replicate campaign
+[Version 1.0.23](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.23)
+(22 December 2026) includes 574 new simulations on SCAYLE. The 490-run replicate campaign
 includes 40 generator checks on 20 systems and 450 runs on 150 other systems. We compare a
-random forest, ridge regression and a single MD run against the same two-run mean.
+random forest, ridge regression, Tanimoto kNN and a single MD run against the same two-run mean.
 The joint holdout excludes all 150 test systems from training. Exploratory checks withhold
 each linkage class, match training sizes with random subsets, calibrate the single-run
 baseline on separate pairs and repeat the comparison with origin-averaged labels.
@@ -44,6 +44,14 @@ systems, *fuera* excludes the test linkage and *control1* through *control5* are
 random subsets for the end-point comparison. The [summaries](resultados/transferencia.json)
 average the five metrics, keeping the polymer as the resampling unit. Each interval conditions
 on the trained models. The linkage split tests the marked junction. Other motifs can overlap.
+
+The *etiqueta1* through *etiqueta5* subsets also match training-label counts by decile.
+The excluded forest uses five seeds including the original fit. The *calsin* column
+excludes historical calibration pairs with the test linkage. The JSON reports the paired
+increase in MAE relative to calibration on all classes (*mae_calsin_menos_cal*) and
+within-linkage Spearman contrasts for the forest (*por_enlace*, *spearman*).
+Ranks are recomputed with average ties in each of 2,000 paired system resamples.
+These exploratory intervals condition on the fits and exclude multiplicity adjustments.
 
 ## Reproducing the results
 

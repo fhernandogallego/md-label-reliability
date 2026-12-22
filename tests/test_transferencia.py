@@ -52,3 +52,10 @@ class Transferencia(unittest.TestCase):
         x = ref + np.repeat([10., -10., 0.], 3)   # Solo cambia el nivel de cada clase.
         self.assertAlmostEqual(float(r_dentro(x, ref, cls)), 1.)
         self.assertLess(np.corrcoef(x, ref)[0, 1], .5)
+
+    def test_spearman_remuestras_con_empates(self):
+        from transferencia import spearman
+        from scipy.stats import spearmanr
+        x = np.array([[1., 1., 4., 7.], [7., 4., 1., 1.]])
+        y = np.array([[1., 2., 2., 5.], [3., 1., 2., 2.]])
+        np.testing.assert_allclose(spearman(x, y), [spearmanr(a, b)[0] for a, b in zip(x, y)])

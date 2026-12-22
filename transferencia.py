@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import rankdata
 import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import rdFingerprintGenerator
@@ -151,6 +152,11 @@ def medidas(x, ref):
     return np.stack((r, np.abs(x - ref).mean(axis=-1)))
 
 
+def spearman(x, ref):
+    """Recalcular los rangos medios en cada remuestra, incluidas las repeticiones."""
+    return medidas(rankdata(x, axis=-1), rankdata(ref, axis=-1))[0]
+
+
 def resumen(v):
     return {k: {"valor": float(f[0]), "ic": ic(f[1:])} for k, f in zip(("r", "mae"), v)}
 
@@ -211,6 +217,7 @@ def evaluar(sal):
         cal = metricas("cal")
         calsin = metricas("calsin")
         out[medida] = {"md": resumen(md), "cal": resumen(cal), "calsin": resumen(calsin)}
+        out[medida]["mae_calsin_menos_cal"] = un_valor(calsin[1] - cal[1])
         cls_ix = sal.enlace.to_numpy()[ix]
         def dentro(col):
             return r_dentro(sal[medida + "_" + col].to_numpy()[ix], ref[ix], cls_ix)
@@ -261,6 +268,18 @@ def evaluar(sal):
         for grupo in ("control", "etiqueta"):
             otro = np.mean([r_cls(f"rf_{grupo}{i+1}") for i in range(N_CONTROLES)], axis=0)
             out["por_enlace"][tipo]["rf_fuera_menos_" + grupo] = un_valor(fuera - otro)
+        # Remuestreo pareado de rangos, con la semilla común para cada contraste.
+        ix_s = np.vstack([np.arange(len(g)), np.random.default_rng(SEMILLA_BOOT).integers(
+            len(g), size=(N_BOOT, len(g)))])
+        def rho(col):
+            return spearman(g["extremos_rf_" + col].to_numpy()[ix_s], ref[ix_s])
+        excl = rho("fuera")
+        rank = {"fuera": un_valor(excl)}
+        for grupo in ("control", "etiqueta"):
+            media = np.mean([rho(f"{grupo}{j+1}") for j in range(N_CONTROLES)], axis=0)
+            rank[grupo] = un_valor(media)
+            rank["fuera_menos_" + grupo] = un_valor(excl - media)
+        out["por_enlace"][tipo]["spearman"] = rank
         # Desplazamiento medio de nivel (predicción menos referencia) en ln D.
         nivel = {c: float((g["extremos_" + c] - g.extremos_ref).mean())
                  for c in ("md", "cal", "calsin", "rf_base", "rf_fuera")}
