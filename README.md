@@ -5,7 +5,7 @@ by F. Hernando-Gallego, D. Vasilev-Vasilev, D. García-Santos, A. Campo-Camacho 
 An [earlier preprint](https://doi.org/10.26434/chemrxiv.15010895/v2) used the title
 *Reliability of Short Molecular Dynamics Runs as Screening Labels*.
 
-[Version 1.0.25](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.25)
+[Version 1.0.26](https://github.com/fhernandogallego/md-label-reliability/releases/tag/v1.0.26)
 (22 December 2026) includes 574 new simulations on SCAYLE. The 490-run replicate campaign
 includes 40 generator checks on 20 systems and 450 runs on 150 other systems. We compare a
 random forest, ridge regression, Tanimoto kNN and a single MD run against the same two-run mean.

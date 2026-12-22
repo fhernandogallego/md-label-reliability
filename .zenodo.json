@@ -1,7 +1,7 @@
 {
   "title": "Benchmarking machine learning with replicated molecular dynamics labels for polymer electrolytes — code and derived data",
   "upload_type": "software",
-  "description": "Version 1.0.25 of the analysis code, compact inputs and manuscript sources for 'Benchmarking Machine Learning with Replicated Molecular Dynamics Labels for Polymer Electrolytes'. Includes the conductivity analysis, 574 new simulations on SCAYLE, paired comparisons of a fingerprint model and a single run against two other runs, a joint holdout of 150 systems, and system-bootstrap intervals. Includes linkage-class holdouts, size- and label-matched controls, refits with several seeds, ridge and Tanimoto nearest-neighbor baselines, single-run calibration with and without the test linkage, within-class Pearson and Spearman comparisons, paired calibration errors and level offsets, an exploratory analysis of chemistry and label noise, and simulated allocation under alternative calibrations. Raw trajectories are excluded. Code is MIT-licensed. Data rights and upstream CC BY-NC 4.0 notices are specified in LICENSE-data and resultados/README_fuentes.md.",
+  "description": "Version 1.0.26 of the analysis code, compact inputs and manuscript sources for 'Benchmarking Machine Learning with Replicated Molecular Dynamics Labels for Polymer Electrolytes'. Includes the conductivity analysis, 574 new simulations on SCAYLE, paired comparisons of a fingerprint model and a single run against two other runs, a joint holdout of 150 systems, and system-bootstrap intervals. Includes linkage-class holdouts, size- and label-matched controls, refits with several seeds, ridge and Tanimoto nearest-neighbor baselines, single-run calibration with and without the test linkage, within-class Pearson and Spearman comparisons, paired calibration errors and level offsets, an exploratory analysis of chemistry and label noise, and simulated allocation under alternative calibrations. Raw trajectories are excluded. Code is MIT-licensed. Data rights and upstream CC BY-NC 4.0 notices are specified in LICENSE-data and resultados/README_fuentes.md.",
   "license": "MIT",
   "creators": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "name": "García-Santos, Diego",
-      "affiliation": "Universidad de León",
+      "affiliation": "Universidad de Valladolid",
       "orcid": "0009-0009-7583-0408"
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "name": "Gómez-Gómez, Alberto",
-      "affiliation": "IE University",
+      "affiliation": "Independent Researcher",
       "orcid": "0009-0007-3009-5353"
     }
   ],
@@ -49,6 +49,6 @@
       "scheme": "doi"
     }
   ],
-  "version": "1.0.25",
+  "version": "1.0.26",
   "publication_date": "2026-12-22"
 }
