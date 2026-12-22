@@ -298,8 +298,8 @@ correlated more strongly with the two-run mean than the original run did (\trFul
 versus \trSingleR, paired difference \mlHoldDelta{}, 95\% interval \mlHoldDeltaLo{} to
 \mlHoldDeltaHi; \cref{fig:transfer}a). Out-of-fold predictions give the same picture
 (\mlOwnMeanTwo; \cref{tab:ml}). The agreement between the run and the reference matches the measurement
-model calibrated on the same pairs (\cref{si:sec:own}), a check that cannot detect such
-shared memory. These comparisons evaluate a protocol rather than rank algorithms: the
+model calibrated on the same pairs (\cref{si:sec:own}), a check that cannot detect
+structural memory shared by the three runs. These comparisons evaluate a protocol rather than rank algorithms: the
 fingerprint models are deliberately simple, and any predictor can be scored against the
 released references and training splits.
 
@@ -642,8 +642,12 @@ roughly what separates a single early window from a curve averaged over all time
 tend to exceed estimates in later windows, especially among screening polymers. For ranking, this bias matters only to the
 extent that it differs between systems.
 
-Prefix-based estimators, extrapolation and stopping rules are compared in
-\cref{si:sec:prefix}; none improves the fixed-length cost--error frontier.
+Within a run, estimator choice also matters (\cref{si:sec:prefix}). At
+\SI{5}{\nano\second}, power-law extrapolation has a typical error of
+$\times\prePowErrFive$ relative to $\Dapp(25\,\mathrm{ns})$, against
+$\times\preFitErrFive$ for a linear fit and $\times\preEndErrFive$ for the end-point
+estimate, but it underestimates the late MSD slope. Stopping rules based on the exponent
+or on precision do not improve on fixed run lengths.
 
 
 \subsection{Allocating additional runs near the selection cutoff}\label{sec:res-allocation}
@@ -811,8 +815,8 @@ Direct validation of those savings requires campaigns run under the competing po
 \section*{Data and Software Availability}
 HTP-MD trajectories and curves are available from the Toyota Research Institute
 platform~\cite{Xie2023HTPMD}. The scripts and derived inputs for this submission are fixed in
-version 1.0.23 (22 December 2026):
-\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.23}.
+version 1.0.24 (22 December 2026):
+\url{https://github.com/fhernandogallego/md-label-reliability/tree/v1.0.24}.
 The project archive is indexed by the Zenodo concept DOI
 \url{https://doi.org/10.5281/zenodo.23483460}; the submission snapshot is identified by the tag above.
 Raw trajectories are not redistributed. Released inputs reproduce the tables and figures,
